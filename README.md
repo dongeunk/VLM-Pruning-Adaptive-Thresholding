@@ -48,14 +48,14 @@ $$
 
 높은 Attention의 살아 있는 후보를 선택한 뒤 해당 후보와의 거리가 임계값보다 작은 후보를 제거한다. 후보가 부족하면 최초 Attention 순위에서 아직 선택되지 않은 토큰으로 보충한다(Backfill). 기존 CUDA 동점 순서와 원래 패치 위치를 유지했다.
 
-| 비교 지표 | 입력과 측정 대상 |
-| --- | --- |
-| Effective Rank | post-projector 특징의 중심화 스펙트럼 다양성 |
-| Attention Entropy | 576개 CLS→패치 Attention 분포가 퍼진 정도 |
-| Laplacian Variance | 실제 336×336 입력 crop의 회색조 Laplacian 응답 분산 |
-| Fixed-1 | 이미지별 복잡도 추정 없이 $C=1$ (순위에 따라 임계값은 여전히 변함) |
+| 방법 | 복잡도 측정 기준 | 복잡도 계수 ($C$) |
+| --- | --- | --- |
+| ERank-Mean | 시각 토큰의 특징 다양성 | $E/\mu_E$ |
+| AttEntropy-Mean | Attention 분포의 엔트로피 | $H/\mu_H$ |
+| Laplacian | 이미지의 Laplacian 분산 | $L/\mu_L$ |
+| Fixed-1 | 복잡도 측정 없음 | $1$ |
 
-Mean Normalization은 각 지표를 고정된 개발셋 평균으로 나눈다. 공식 구현의 Effective Rank 기준값 90 대신 개발셋 평균을 사용하는 공통 비교 조건이며, 원논문 전체 재현은 아니다. 기존 보조 정규화 실험의 집계는 원본 기록으로 보존했다.
+Mean Normalization에서 $\mu_E$, $\mu_H$, $\mu_L$은 각 복잡도 지표의 고정된 개발셋 평균이다. Fixed-1은 복잡도 계수만 고정하며, 임계값은 Attention 순위에 따라 변한다. 공식 구현의 Effective Rank 기준값 90 대신 개발셋 평균을 사용하는 공통 비교 조건이며, 원논문 전체 재현은 아니다. 기존 보조 정규화 실험의 집계는 원본 기록으로 보존했다.
 
 POPE 방식 본평가는 COCO val2014 주석으로 별도 구성한 객체 존재 질문이며 공식 전체 POPE 데이터셋을 사용한 점수가 아니다. 사람의 최종 라벨 검토는 완료되지 않았다. 공식 논문의 모델·평가 범위와 다르다. [정규화 수식·평가 표본·계측 조건](docs/METHODOLOGY.md)
 
