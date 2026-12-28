@@ -19,9 +19,9 @@ Mean Default는 ERank-Mean 대비 K64 −1.65%p·K128 −0.05%p, AttEntropy-Mean
 
 Effective Rank의 특징 스펙트럼과 Attention Entropy의 Attention 분포는 픽셀의 국소 밝기 변화와 다른 정보를 담는다. 본평가 679장 Pearson 상관은 ERank–Entropy 0.622, ERank–Laplacian 0.284, Entropy–Laplacian 0.132였다. 지표 간 상관이 낮다는 것이 실제 의미적 복잡도의 측정 정확도를 입증하지는 않는다. 본평가에서 C_L<C_E인 이미지는 473/679장, C_L<C_H인 이미지는 459/679장이었다. 개발 Laplacian 왜도 3.11, 본평가 1.72로, 개발셋 상위 11장의 값이 개발셋 총합의 32.93%를 차지했다. 스케일을 평균 1로 맞춰도 분포와 순위는 다르다. 본평가에서 Laplacian 순위 상위 사분위·ERank 하위 사분위는 18장, 반대는 16장이었다. 낮은 대비 이미지와 반복되는 선명한 경계의 뜻은 관찰 근거이며 정확도 하락 원인의 인과 검증은 아니다. [상관관계](../results/complexity-correlations.csv) · [계수 산점도](../figures/complexity-coefficient-scatter.png)
 
-벤치마크 사진·패치 오버레이는 개별 이미지 재배포 및 수정 권리 확인 범위 밖이어서 공개하지 않았다. 아래는 원본을 사용하지 않고 동일 개념을 설명하도록 그린 도식이다. 집계 수치는 기존 분석에서 가져왔다.
+벤치마크 사진·패치 오버레이는 개별 이미지 재배포 및 수정 권리 확인 범위 밖이어서 공개하지 않았다. 아래는 반복적인 선명한 무늬와 흐릿한 다객체 장면을 예시로 보여주기 위해 AI로 생성한 이미지다. 모델 입력이나 실제 복잡도 측정 결과가 아니며, 집계 수치는 기존 분석에서 가져왔다.
 
-![반복적인 강한 픽셀 경계와 낮은 대비를 이용한 자체 제작 개념도](../figures/complexity-disagreement-concept-ko.png)
+![Laplacian이 다르게 측정될 수 있는 두 가지 이미지 예시](../figures/complexity-disagreement-example.jpg)
 
 <a id="backfill-findings"></a>
 ## 임계값, Backfill, 성능의 관계

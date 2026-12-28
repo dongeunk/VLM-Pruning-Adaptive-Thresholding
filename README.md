@@ -79,39 +79,40 @@ Effective Rank와 Attention Entropy의 상관계수는 0.622인 반면, Laplacia
 
 ### 4.2 동일한 이미지에 대한 복잡도 순위 차이
 
-본평가 이미지 679장을 각 지표의 값에 따라 정렬했다. 한 지표에서는 상위 25%, 다른 지표에서는 하위 25%에 속하는 이미지를 확인했다.
+본평가 679장의 복잡도 순위를 비교했을 때, 두 지표에서 상반된 순위를 받은 이미지가 있었다.
 
 | 복잡도 순위 | 이미지 수 |
 | --- | ---: |
 | Laplacian 상위 25% · Effective Rank 하위 25% | 18장 |
 | Laplacian 하위 25% · Effective Rank 상위 25% | 16장 |
 
-![반복 경계와 낮은 대비에서 복잡도 측정이 어긋날 수 있는 이유를 설명한 한글 개념도](figures/complexity-disagreement-concept-ko.png)
+**가능한 원인**
 
-왼쪽은 반복적인 선명한 경계가 픽셀 변화량을 높여도 토큰 특징의 다양성은 낮을 수 있는 경우이고, 오른쪽은 밝기 변화가 작더라도 다양한 시각적 특징을 포함할 수 있는 경우다. 그림의 패턴은 개념 설명용이며 실제 벤치마크 이미지나 모델 입력이 아니다. 18장과 16장은 실제 순위 비교에서 얻은 집계다.
+![Laplacian이 높게 또는 낮게 측정될 수 있는 이미지 예시: 왼쪽은 선명한 반복 무늬, 오른쪽은 흐릿한 거리 풍경](figures/complexity-disagreement-example.jpg)
+
+- **Laplacian이 높게 측정될 수 있는 이미지 (왼쪽):** 반복적인 무늬와 높은 선명도로 픽셀 변화량은 크지만, 의미적 다양성은 낮을 수 있음.
+- **Laplacian이 낮게 측정될 수 있는 이미지 (오른쪽):** 여러 객체와 정보를 포함하지만 초점이 흐리거나 대비가 낮아 픽셀 변화량은 작을 수 있음.
+
+두 예시는 AI로 생성한 설명용 이미지다. 실제 벤치마크 이미지나 모델로 복잡도를 측정한 결과가 아니며, 순위 차이의 직접적인 원인으로 검증된 것은 아니다.
 
 ### 4.3 평균 정규화 이후 복잡도 분포 (ECDF)
 
 ![개발셋과 본평가에서 복잡도 계수의 누적 분포](figures/complexity-ecdf.png)
 
-**그래프 읽는 법**
+가로축은 복잡도 계수 $C$(점선 $C=1$은 개발셋 평균), 세로축은 해당 값 이하인 이미지의 누적 비율이다. 왼쪽은 개발셋 110장, 오른쪽은 본평가 679장이다.
 
-- 왼쪽: 개발셋 110장 / 오른쪽: 본평가 679장
-- 가로축: 복잡도 원본 값을 해당 지표의 개발셋 평균으로 나눈 계수 $C$. 점선인 $C=1$은 개발셋 평균에 해당한다.
-- 세로축: 해당 계수 이하인 이미지의 누적 비율. 예를 들어 세로축 0.5에서 곡선과 만나는 가로축 값은 중앙값이다.
-- 파란색: Effective Rank / 초록색: Attention Entropy / 주황색: Laplacian Variance. 곡선이 빠르게 상승하면 값이 좁은 구간에 몰려 있고, 넓게 퍼져 상승하면 이미지별 값의 차이가 크다는 의미다.
+**핵심 결론:** 평균을 1로 정규화해도 Effective Rank와 Attention Entropy는 1 주변에 집중된 반면, Laplacian(주황색)은 넓게 분포했다. 일부 이미지의 큰 Laplacian 값이 개발셋 평균을 높이는 특성도 관찰됐다. 본평가 **473/679장(69.66%)**에서 Laplacian 계수가 Effective Rank 계수보다 낮았다.
 
-| 정규화된 복잡도 계수 | 개발셋 중앙값 | 본평가 중앙값 | 본평가 $C<1$ 비율 |
-| --- | ---: | ---: | ---: |
-| Effective Rank | 1.010 | 1.003 | 48.90% |
-| Attention Entropy | 1.004 | 1.002 | 48.75% |
-| Laplacian | 0.695 | 0.673 | 67.16% |
+낮은 복잡도 계수는 동일 Attention 순위에서 Threshold의 증가를 늦춘다. 실제 K64 Default 선택 결과도 다음과 같았다.
 
-세 지표 모두 개발셋 평균을 1로 맞췄지만 분포의 형태는 다르다. Effective Rank와 Attention Entropy는 1 주변에 집중된 반면, Laplacian은 넓게 퍼져 있고 오른쪽 꼬리가 길다. 개발셋 상위 11장(10%)이 Laplacian 값 총합의 **32.93%**를 차지할 정도로 일부 이미지의 값이 컸다. 본평가에서는 **473/679장(69.66%)**의 Laplacian 계수가 동일 이미지의 Effective Rank 계수보다 낮았다.
+| 선택 지표 | ERank-Mean | Laplacian Default |
+| --- | ---: | ---: |
+| 평균 Threshold | 0.214 | 0.175 |
+| Attention Top-K와의 Jaccard 유사도 | 0.383 | 0.502 |
 
-이는 동일한 Attention 순위와 Default 설정에서도 Laplacian의 작은 복잡도 계수가 제거 임계값의 증가를 늦출 수 있음을 뜻한다. 단, 임계값 상한과 이전 선택·제거 경로에 따라 실제 토큰 선택은 달라지며, 이 분포만으로 최종 정확도 차이의 원인을 확정할 수는 없다.
+즉, Laplacian은 상대적으로 낮은 Threshold와 Attention Top-K에 더 가까운 선택 결과를 보였다. 다만 이 차이가 정확도 차이의 직접적인 원인인지는 검증되지 않았다.
 
-[분포 통계 원본](results/complexity-distribution.csv) · [상세 분석](docs/RESEARCH_REPORT_KO.md#complexity-findings) · [계수 산점도](figures/complexity-coefficient-scatter.png)
+[분포 통계](results/complexity-distribution.csv) · [선택 결과](results/matched-threshold-summary.csv) · [상세 분석](docs/RESEARCH_REPORT_KO.md#complexity-findings)
 
 ## 5. Adaptive Threshold와 Backfill 분석
 
