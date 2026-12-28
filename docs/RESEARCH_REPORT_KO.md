@@ -21,7 +21,7 @@ Effective Rank의 특징 스펙트럼과 Attention Entropy의 Attention 분포�
 
 벤치마크 사진·패치 오버레이는 개별 이미지 재배포 및 수정 권리 확인 범위 밖이어서 공개하지 않았다. 아래는 원본을 사용하지 않고 동일 개념을 설명하도록 그린 도식이다. 집계 수치는 기존 분석에서 가져왔다.
 
-![반복적인 강한 픽셀 경계와 낮은 대비를 이용한 자체 제작 개념도](../figures/complexity-disagreement-concept.png)
+![반복적인 강한 픽셀 경계와 낮은 대비를 이용한 자체 제작 개념도](../figures/complexity-disagreement-concept-ko.png)
 
 <a id="backfill-findings"></a>
 ## 임계값, Backfill, 성능의 관계

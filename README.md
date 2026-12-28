@@ -61,7 +61,11 @@ POPE 방식 본평가는 COCO val2014 주석으로 별도 구성한 객체 존�
 
 ## 4. 이미지 복잡도 분석 (Complexity Analysis)
 
-본평가 679장의 Pearson 상관계수는 다음과 같다.
+Laplacian이 Effective Rank와 다른 토큰 선택 결과를 보이는 이유를 알아보기 위해, **이미지 복잡도 순위가 얼마나 비슷한지**와 **정규화한 계수의 분포가 어떻게 다른지**를 살펴봤다.
+
+### 4.1 복잡도 지표 간 상관관계
+
+본평가 679장에서 세 지표의 Pearson 상관계수를 비교했다.
 
 | 지표 | Effective Rank | Attention Entropy | Laplacian Variance |
 | --- | ---: | ---: | ---: |
@@ -69,15 +73,45 @@ POPE 방식 본평가는 COCO val2014 주석으로 별도 구성한 객체 존�
 | Attention Entropy | 0.622 | 1.000 | 0.132 |
 | Laplacian Variance | 0.284 | 0.132 | 1.000 |
 
-Laplacian은 ERank·Entropy와 상대적으로 낮은 상관을 보였다. 이는 픽셀의 국소 변화량과 특징 스펙트럼 또는 Attention 분포가 서로 다른 신호를 담는다는 관찰과 일치한다. 어느 지표가 실제 의미적 복잡도를 더 정확히 측정하는지는 이 상관만으로 판단할 수 없다. [원본 상관계수 및 Spearman 상관](results/complexity-correlations.csv)
+Effective Rank와 Attention Entropy의 상관계수는 0.622인 반면, Laplacian과 두 지표의 상관계수는 각각 0.284와 0.132로 더 낮았다. 이는 픽셀의 밝기 변화량을 측정하는 Laplacian이 토큰 특징의 다양성 및 Attention 분포와 다른 정보를 담을 수 있음을 보여준다. 상관계수만으로 어떤 지표가 의미적 복잡도를 더 정확히 측정하는지 판단할 수는 없다.
 
-개발셋 상위 11장이 Laplacian 값 합의 **32.93%**를 차지했다. 평균 정규화 뒤 본평가 **473/679장**의 Laplacian 계수가 ERank보다 낮았다. 상반된 사분위에 두 지표가 들어간 실제 이미지 그룹은 각각 18장과 16장이었다. 선명한 반복 경계나 낮은 대비는 특징의 의미적 다양성과 다른 신호를 낼 수 있다. 아래 도식은 개념 설명용이며 실제 벤치마크 사진이나 모델 입력을 사용하지 않았다.
+[원본 상관계수 및 Spearman 상관](results/complexity-correlations.csv)
 
-![픽셀 변화와 특징 다양성의 차이를 설명하는 자체 제작 개념도](figures/complexity-disagreement-concept.png)
+### 4.2 동일한 이미지에 대한 복잡도 순위 차이
+
+본평가 이미지 679장을 각 지표의 값에 따라 정렬했다. 한 지표에서는 상위 25%, 다른 지표에서는 하위 25%에 속하는 이미지를 확인했다.
+
+| 복잡도 순위 | 이미지 수 |
+| --- | ---: |
+| Laplacian 상위 25% · Effective Rank 하위 25% | 18장 |
+| Laplacian 하위 25% · Effective Rank 상위 25% | 16장 |
+
+![반복 경계와 낮은 대비에서 복잡도 측정이 어긋날 수 있는 이유를 설명한 한글 개념도](figures/complexity-disagreement-concept-ko.png)
+
+왼쪽은 반복적인 선명한 경계가 픽셀 변화량을 높여도 토큰 특징의 다양성은 낮을 수 있는 경우이고, 오른쪽은 밝기 변화가 작더라도 다양한 시각적 특징을 포함할 수 있는 경우다. 그림의 패턴은 개념 설명용이며 실제 벤치마크 이미지나 모델 입력이 아니다. 18장과 16장은 실제 순위 비교에서 얻은 집계다.
+
+### 4.3 평균 정규화 이후 복잡도 분포 (ECDF)
 
 ![개발셋과 본평가에서 복잡도 계수의 누적 분포](figures/complexity-ecdf.png)
 
-[분포와 순위 불일치](docs/RESEARCH_REPORT_KO.md#complexity-findings) · [계수 산점도](figures/complexity-coefficient-scatter.png)
+**그래프 읽는 법**
+
+- 왼쪽: 개발셋 110장 / 오른쪽: 본평가 679장
+- 가로축: 복잡도 원본 값을 해당 지표의 개발셋 평균으로 나눈 계수 $C$. 점선인 $C=1$은 개발셋 평균에 해당한다.
+- 세로축: 해당 계수 이하인 이미지의 누적 비율. 예를 들어 세로축 0.5에서 곡선과 만나는 가로축 값은 중앙값이다.
+- 파란색: Effective Rank / 초록색: Attention Entropy / 주황색: Laplacian Variance. 곡선이 빠르게 상승하면 값이 좁은 구간에 몰려 있고, 넓게 퍼져 상승하면 이미지별 값의 차이가 크다는 의미다.
+
+| 정규화된 복잡도 계수 | 개발셋 중앙값 | 본평가 중앙값 | 본평가 $C<1$ 비율 |
+| --- | ---: | ---: | ---: |
+| Effective Rank | 1.010 | 1.003 | 48.90% |
+| Attention Entropy | 1.004 | 1.002 | 48.75% |
+| Laplacian | 0.695 | 0.673 | 67.16% |
+
+세 지표 모두 개발셋 평균을 1로 맞췄지만 분포의 형태는 다르다. Effective Rank와 Attention Entropy는 1 주변에 집중된 반면, Laplacian은 넓게 퍼져 있고 오른쪽 꼬리가 길다. 개발셋 상위 11장(10%)이 Laplacian 값 총합의 **32.93%**를 차지할 정도로 일부 이미지의 값이 컸다. 본평가에서는 **473/679장(69.66%)**의 Laplacian 계수가 동일 이미지의 Effective Rank 계수보다 낮았다.
+
+이는 동일한 Attention 순위와 Default 설정에서도 Laplacian의 작은 복잡도 계수가 제거 임계값의 증가를 늦출 수 있음을 뜻한다. 단, 임계값 상한과 이전 선택·제거 경로에 따라 실제 토큰 선택은 달라지며, 이 분포만으로 최종 정확도 차이의 원인을 확정할 수는 없다.
+
+[분포 통계 원본](results/complexity-distribution.csv) · [상세 분석](docs/RESEARCH_REPORT_KO.md#complexity-findings) · [계수 산점도](figures/complexity-coefficient-scatter.png)
 
 ## 5. Adaptive Threshold와 Backfill 분석
 

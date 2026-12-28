@@ -10,6 +10,8 @@ python -m unittest discover -s tests -v
 python scripts/plot_figures.py performance --output performance-local.png
 python scripts/plot_figures.py backfill --output backfill-local.png
 python scripts/plot_figures.py concept --output concept-local.png
+# 한글 개념도: 설치된 한글 지원 TTF/OTF/TTC 파일 경로 지정
+python scripts/plot_figures.py concept-ko --font /path/to/KoreanFont.ttf --output concept-ko-local.png
 python scripts/reproduce.py --help
 ```
 
