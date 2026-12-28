@@ -41,13 +41,16 @@ def conceptual_diagram(output):
 
 def plot_performance(output):
     data = pd.read_csv(ROOT/'results/main-and-development-performance.csv')
-    labels={'ERank-Old':'Effective Rank (Old)','ERank-Mean':'Effective Rank (Mean)',
-            'AttEntropy-Mean':'Attention entropy (Mean)','Fixed-1':'Fixed-1',
-            'Laplacian-Mean':'Laplacian default','Laplacian-Tuned-Joint':'Laplacian tuned'}
+    labels={'ERank-Mean':'ERank-Mean','AttEntropy-Mean':'AttEntropy-Mean',
+            'Fixed-1':'Fixed-1','Laplacian-Mean':'Laplacian Default',
+            'Laplacian-Tuned-Joint':'Laplacian Tuned'}
     fig,ax=plt.subplots(figsize=(8.5,4.4),layout='constrained')
-    for method,label in labels.items():
+    colors=['#25628c','#287966','#755995','#b76328','#ae4140']
+    for (method,label),color in zip(labels.items(),colors):
         panel=data[(data.cohort=='main')&(data.method==method)].sort_values('k')
-        ax.plot(panel.k,panel.mean_relative,marker='o',lw=1.7,label=label)
+        if panel.k.tolist()!=[64,128]:
+            raise ValueError(f'Expected one row per budget for {method}')
+        ax.plot(panel.k,panel.mean_relative,marker='o',lw=1.7,label=label,color=color)
     ax.set(xlabel='Retained visual tokens',ylabel='Mean performance relative to Full (%)',xticks=[64,128])
     ax.grid(alpha=.23)
     ax.spines[['top','right']].set_visible(False)
@@ -56,11 +59,39 @@ def plot_performance(output):
     plt.close(fig)
 
 
+def plot_backfill(output):
+    data = pd.read_csv(ROOT/'results/backfill-summary.csv')
+    labels={'ERank-Mean':'ERank-Mean','AttEntropy-Mean':'AttEntropy-Mean',
+            'Fixed-1':'Fixed-1','Laplacian-Mean Default':'Laplacian Default',
+            'Laplacian-Tuned-Joint':'Laplacian Tuned'}
+    fig,axes=plt.subplots(1,2,figsize=(10,4.4),sharey=True,layout='constrained')
+    for ax,k in zip(axes,[64,128]):
+        cohort=data[(data.cohort=='main')&(data.k==k)]
+        panel=cohort.set_index('method').loc[list(labels)]
+        if len(panel)!=len(labels) or not np.allclose(panel.mean_greedy+panel.mean_backfill,k):
+            raise ValueError(f'Invalid backfill composition for K={k}')
+        x=np.arange(len(labels))
+        ax.bar(x,panel.mean_greedy,color='#2d5e87',label='Greedy')
+        ax.bar(x,panel.mean_backfill,bottom=panel.mean_greedy,color='#b76328',label='Backfill')
+        ax.set(title=f'K = {k}',xticks=x,xticklabels=list(labels.values()),ylim=(0,136))
+        ax.tick_params(axis='x',labelrotation=28,labelsize=8.5)
+        for tick in ax.get_xticklabels():
+            tick.set_ha('right')
+        ax.grid(axis='y',alpha=.23)
+        ax.set_axisbelow(True)
+        ax.spines[['top','right']].set_visible(False)
+    axes[0].set_ylabel('Mean selected tokens per image')
+    axes[0].legend(frameon=False,loc='upper left')
+    fig.suptitle('Composition of selected tokens | 679 evaluation images',fontsize=13,weight='bold')
+    fig.savefig(output,dpi=155,bbox_inches='tight',facecolor='white')
+    plt.close(fig)
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('figure',choices=['performance','concept'])
+    p.add_argument('figure',choices=['performance','backfill','concept'])
     p.add_argument('--output',type=Path,required=True)
     args=p.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
-    (plot_performance if args.figure=='performance' else conceptual_diagram)(args.output)
+    {'performance':plot_performance,'backfill':plot_backfill,'concept':conceptual_diagram}[args.figure](args.output)

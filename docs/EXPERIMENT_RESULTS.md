@@ -20,21 +20,12 @@ Joint는 두 예산의 반올림 전 평균 상대 성능을 동일 가중 평�
 | Laplacian-Tuned-Joint | 64 | 74.51 | 58.00 | 40.20 | 92.67 |
 | Laplacian-Tuned-Joint | 128 | 75.99 | 61.33 | 43.40 | 97.43 |
 
-## Old Normalization 보조 비교
-
-| 방법 | K | POPE F1 (%) | GQA Accuracy (%) | TextVQA Accuracy (%) | 평균 상대 성능 (%) |
-| --- | --- | --- | --- | --- | --- |
-| ERank-Old | 64 | 72.36 | 59.67 | 41.77 | 93.74 |
-| ERank-Old | 128 | 73.39 | 63.33 | 42.20 | 96.36 |
-| AttEntropy-Old | 64 | 72.78 | 59.33 | 41.10 | 93.26 |
-| AttEntropy-Old | 128 | 73.27 | 63.33 | 41.90 | 96.08 |
-| Laplacian-Old | 64 | 72.93 | 59.00 | 39.93 | 92.26 |
-| Laplacian-Old | 128 | 73.47 | 61.67 | 41.90 | 95.34 |
+이 문서의 주요 비교는 Mean Normalization과 Fixed-1·Tuned에 한정한다. 이전 보조 정규화 비교의 원본 성능 및 신뢰구간은 [보존 자료](../results/README.md)에 있다.
 
 <a id="paired-effects"></a>
 ## Paired effect 및 신뢰구간
 
-`F1_metric`은 Default 지표 네 개 대비, `F2_adaptive_fixed`는 Fixed-1 대비 여섯 개, `F3_mean_old`는 Mean/Old 여섯 개 비교다. 표는 이미지 단위 paired bootstrap 10,000회의 기존 결과다. 통계 가족은 각각 독립적으로 보정했다. [Mean Bootstrap](../results/mean-normalization-bootstrap.csv) · [Old Bootstrap](../results/old-normalization-bootstrap.csv)
+`F1_metric`은 Default 지표 네 개 대비, `F2_adaptive_fixed`는 Fixed-1 대비 여섯 개다. 표는 이미지 단위 paired bootstrap 10,000회의 기존 결과다. 통계 가족은 각각 독립적으로 보정했다. [Mean Bootstrap](../results/mean-normalization-bootstrap.csv)
 
 | 대비 가족 | K | 왼쪽 − 오른쪽 | 차이 (%p) | 점별 95% CI | 보정 CI |
 | --- | --- | --- | --- | --- | --- |
@@ -48,22 +39,14 @@ Joint는 두 예산의 반올림 전 평균 상대 성능을 동일 가중 평�
 | F2_adaptive_fixed | 128 | AttEntropy-Mean − Fixed-1 | +0.60 | [-0.22, +1.59] | [-0.48, +2.02] |
 | F2_adaptive_fixed | 64 | Laplacian-Mean − Fixed-1 | -1.45 | [-3.44, +0.54] | [-4.16, +1.16] |
 | F2_adaptive_fixed | 128 | Laplacian-Mean − Fixed-1 | +0.36 | [-1.27, +2.07] | [-1.81, +2.67] |
-| F3_mean_old | 64 | ERank-Mean − ERank-Old | +0.99 | [-0.96, +3.00] | [-1.66, +3.77] |
-| F3_mean_old | 128 | ERank-Mean − ERank-Old | -0.22 | [-1.77, +1.34] | [-2.37, +1.95] |
-| F3_mean_old | 64 | AttEntropy-Mean − AttEntropy-Old | +1.41 | [-0.58, +3.45] | [-1.27, +4.15] |
-| F3_mean_old | 128 | AttEntropy-Mean − AttEntropy-Old | +0.24 | [-1.26, +1.73] | [-1.82, +2.24] |
-| F3_mean_old | 64 | Laplacian-Mean − Laplacian-Old | +0.82 | [-1.14, +2.85] | [-1.84, +3.62] |
-| F3_mean_old | 128 | Laplacian-Mean − Laplacian-Old | +0.75 | [-0.69, +2.35] | [-1.15, +2.85] |
 
-고정된 Tuned 설정의 상대 성능 대비도 기존 원장에서 가져왔다. 각 양의 값은 Tuned의 높은 점추정치를 의미한다. [Tuned Bootstrap](../results/tuned-bootstrap.csv) · [예산 상호작용](../results/tuned-budget-interaction-bootstrap.csv)
+고정된 Tuned 설정의 상대 성능 대비도 기존 원장에서 가져왔다. 각 양의 값은 Tuned의 높은 점추정치를 의미한다. 신뢰구간은 기존 전체 비교 가족에 대한 보정을 그대로 유지했다. [Tuned Bootstrap](../results/tuned-bootstrap.csv) · [예산 상호작용](../results/tuned-budget-interaction-bootstrap.csv)
 
 | K | Tuned 대비 기준선 | 차이 (%p) | 점별 95% CI | 보정 CI |
 | --- | --- | --- | --- | --- |
 | 64 | ERank-Mean | -2.06 | [-5.10, +0.80] | [-5.68, +1.45] |
 | 128 | ERank-Mean | +1.28 | [-1.27, +3.87] | [-1.89, +4.46] |
 | joint | ERank-Mean | -0.39 | [-2.44, +1.66] | [-3.04, +2.08] |
-| 64 | ERank-Old | -1.07 | [-4.22, +2.01] | [-5.48, +3.18] |
-| 128 | ERank-Old | +1.07 | [-1.46, +3.63] | [-2.50, +4.67] |
 | 64 | AttEntropy-Mean | -2.00 | [-4.98, +0.90] | [-6.16, +1.86] |
 | 128 | AttEntropy-Mean | +1.10 | [-1.54, +3.77] | [-2.60, +4.83] |
 | 64 | Laplacian-Mean | -0.41 | [-3.23, +2.34] | [-4.37, +3.48] |
@@ -166,8 +149,6 @@ Default의 Greedy 선택 단계에서 임계값 상한에 도달한 비율(이�
 
 | 방법 | K | 평균 Greedy | 평균 Backfill | Backfill 예산 비율 | 발생 이미지 비율 |
 | --- | --- | --- | --- | --- | --- |
-| ERank-Old | 64 | 63.87 | 0.13 | 0.20% | 2.65% |
-| ERank-Old | 128 | 107.02 | 20.98 | 16.39% | 67.75% |
 | ERank-Mean | 64 | 63.97 | 0.03 | 0.05% | 0.59% |
 | ERank-Mean | 128 | 110.61 | 17.39 | 13.59% | 63.03% |
 | Laplacian-Mean Default | 64 | 63.97 | 0.03 | 0.05% | 0.74% |
@@ -202,7 +183,7 @@ Default의 Greedy 선택 단계에서 임계값 상한에 도달한 비율(이�
 <a id="latency"></a>
 ## 복잡도 계산 시간 및 E2E
 
-대표 이미지 30장에 두 번씩, 각 조건 60회 측정한 기존 독립 추론 기록의 평균이다. POPE 질문 ID를 정렬한 Tuned 측정값을 사용했다. E2E는 Vision, 입력 작업, 생성 길이 및 세션의 영향까지 포함한다. 정확도 원장 처리에 사용된 특징 캐시나 응답 재사용 시간을 독립 추론 E2E와 한 표에 섞지 않았다. [기존 지연 요약](../results/latency-tuned-and-baselines.csv) · [Old·Mean·Fixed 지연](../results/latency-old-mean-fixed.csv)
+대표 이미지 30장에 두 번씩, 각 조건 60회 측정한 기존 독립 추론 기록의 평균이다. POPE 질문 ID를 정렬한 Tuned 측정값을 사용했다. E2E는 Vision, 입력 작업, 생성 길이 및 세션의 영향까지 포함한다. 정확도 원장 처리에 사용된 특징 캐시나 응답 재사용 시간을 독립 추론 E2E와 한 표에 섞지 않았다. [기존 지연 요약](../results/latency-tuned-and-baselines.csv) · [전체 비교군 지연 원본](../results/latency-old-mean-fixed.csv)
 
 | K | 방법 | 복잡도 (ms) | Selector (ms) | Prefill (ms) | E2E (ms) |
 | --- | --- | --- | --- | --- | --- |

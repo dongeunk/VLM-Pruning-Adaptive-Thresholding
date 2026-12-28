@@ -12,16 +12,15 @@ TinyLLaVA 1.4B · 576개 시각 토큰 · K64/K128 · 본평가 679장·1,074문
 
 | 방법 | K64 (%) | K128 (%) | Joint (%) |
 | --- | ---: | ---: | ---: |
-| ERank-Old (공식 정규화 방식 이식) | 93.74 | 96.36 | 95.05 |
 | ERank-Mean | **94.73** | 96.14 | 95.44 |
 | AttEntropy-Mean | 94.67 | 96.32 | **95.50** |
 | Fixed-1 | 94.53 | 95.73 | 95.13 |
 | Laplacian Default | 93.08 | 96.09 | 94.58 |
 | Laplacian Tuned | 92.67 | **97.43** | 95.05 |
 
-평균 상대 성능은 각 벤치마크의 점수를 해당 벤치마크의 Full 점수로 나눈 뒤 동일 가중 평균한 값이다. Joint는 반올림 전 K64·K128 평균 상대 성능의 동일 가중 평균을 소수 둘째 자리까지 표시했다. 굵은 값은 열별 최고 점추정치이며, 통계적으로 우월함을 뜻하지 않는다. ERank-Old는 공식 정규화 규칙을 TinyLLaVA에 이식한 비교군이며 원논문 전체 재현은 아니다.
+평균 상대 성능은 각 벤치마크의 점수를 해당 벤치마크의 Full 점수로 나눈 뒤 동일 가중 평균한 값이다. Joint는 반올림 전 K64·K128 평균 상대 성능의 동일 가중 평균을 소수 둘째 자리까지 표시했다. 굵은 값은 열별 최고 점추정치이며, 통계적으로 우월함을 뜻하지 않는다.
 
-![K64와 K128에서 ERank-Old, ERank-Mean, Entropy, Fixed 및 Laplacian의 Full 대비 평균 상대 성능](figures/main-relative-performance.png)
+![K64와 K128에서 ERank-Mean, AttEntropy-Mean, Fixed-1 및 두 Laplacian 설정의 Full 대비 평균 상대 성능](figures/main-relative-performance-primary.png)
 
 [연구 요약](docs/RESEARCH_SUMMARY_KO.md) · [상세 보고서](docs/RESEARCH_REPORT_KO.md) · [전체 성능과 신뢰구간](docs/EXPERIMENT_RESULTS.md) · [가설 검증표](docs/HYPOTHESIS_VERIFICATION.md)
 
@@ -56,7 +55,7 @@ $$
 | Laplacian Variance | 실제 336×336 입력 crop의 회색조 Laplacian 응답 분산 |
 | Fixed-1 | 이미지별 복잡도 추정 없이 $C=1$ (순위에 따라 임계값은 여전히 변함) |
 
-Mean Normalization은 각 지표를 고정된 개발셋 평균으로 나눈다. Old Normalization은 공식 Effective Rank 기준값 90의 스케일을 사용한다. ERank-Old와 ERank-Mean을 두어 정규화 변경의 영향과 지표 교체의 영향을 구분했다.
+Mean Normalization은 각 지표를 고정된 개발셋 평균으로 나눈다. 공식 구현의 Effective Rank 기준값 90 대신 개발셋 평균을 사용하는 공통 비교 조건이며, 원논문 전체 재현은 아니다. 기존 보조 정규화 실험의 집계는 원본 기록으로 보존했다.
 
 POPE 방식 본평가는 COCO val2014 주석으로 별도 구성한 객체 존재 질문이며 공식 전체 POPE 데이터셋을 사용한 점수가 아니다. 사람의 최종 라벨 검토는 완료되지 않았다. 공식 논문의 모델·평가 범위와 다르다. [정규화 수식·평가 표본·계측 조건](docs/METHODOLOGY.md)
 
@@ -112,7 +111,7 @@ ERank-Mean과 AttEntropy-Mean의 Fixed-1 대비 평균 상대 성능 차이는 K
 | Fixed-1 | 31.10 | 94.74 | 0.861 |
 | Laplacian Tuned | 25.74 | 88.45 | 0.858 |
 
-![방법별 K64 및 K128 Greedy 토큰과 Backfill 토큰의 평균 구성](figures/greedy-and-backfill.png)
+![방법별 K64 및 K128 Greedy 토큰과 Backfill 토큰의 평균 구성](figures/greedy-and-backfill-primary.png)
 
 Laplacian Tuned의 Backfill은 K64 예산의 40.22%, K128의 69.10%였다. K64에서 K128로 늘린 추가 43,456개 중 **42,575개(97.97%)**가 Attention Backfill이었다. Default 대비 High에서 네 지표 모두 Attention Top-K와의 Jaccard가 증가했다. 이는 높은 제거 임계값 설정이 후보 소진과 결합할 때 이미 제거했던 고Attention 패치를 다시 선택하는 현상이 여러 지표에서 나타난다는 관찰이다.
 
@@ -146,7 +145,7 @@ Default Laplacian은 ERank-Mean의 복잡도 계산 시간보다 약 79.3% 낮�
 
 이번 TinyLLaVA 부분집합에서 Laplacian Variance로 기존 복잡도 지표를 대체할 명확한 정확도 또는 종단 간 추론 이점을 확인하지 못했다. 대신 복잡도 지표 간 차이, 고정 복잡도 비교, 임계값 상한 및 후보 소진과 Attention Backfill의 관계를 분석했다.
 
-단일 모델·고정 평가 부분집합, 작은 개발셋과 반복 사용, Laplacian 위주의 비대칭 탐색, 주석 기반 POPE 표본, 소수 이미지의 효율 계측이 해석 범위를 제한한다. 기존 ERank-Old K128에서 Backfill은 이미지의 67.75%에 발생했지만 예산 내 토큰 비율은 16.39%였으며 Tuned와 같은 대규모 보충은 관찰되지 않았다. 본 연구는 Backfill 규칙을 변경하지 않고 종료했으며, 보충 방식의 독립적 효과나 순수 Attention Top-K의 본평가 비교는 후속 연구로 남아 있다. Fixed-1은 복잡도만 고정한 조건이지 순위와 무관한 고정 임계값 비교가 아니다.
+단일 모델·고정 평가 부분집합, 작은 개발셋과 반복 사용, Laplacian 위주의 비대칭 탐색, 주석 기반 POPE 표본, 소수 이미지의 효율 계측이 해석 범위를 제한한다. 본 연구는 Backfill 규칙을 변경하지 않고 종료했으며, 보충 방식의 독립적 효과나 순수 Attention Top-K의 본평가 비교는 후속 연구로 남아 있다. Fixed-1은 복잡도만 고정한 조건이지 순위와 무관한 고정 임계값 비교가 아니다.
 
 [전체 연구 보고서](docs/RESEARCH_REPORT_KO.md) · [가설별 근거와 반대 증거](docs/HYPOTHESIS_VERIFICATION.md)
 

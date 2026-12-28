@@ -4,10 +4,9 @@
 
 AgilePruner의 Effective Rank를 Laplacian Variance로 바꾸면 정확도를 유지하면서 계산 비용을 낮출 수 있는지 검증했다. 원논문의 Appendix B.2, Table 11에서 Attention Entropy 대체 비교를 이미 수행했으므로, 이 연구의 Entropy 비교는 TinyLLaVA 이식 조건에서의 기준선이다. 픽셀 기반 Laplacian과 Fixed-1을 추가했다. [원논문](https://openreview.net/forum?id=2NLkhPex1M) 논문의 LLaVA 모델 전체 재현 범위와 구분하기 위해 동일 TinyLLaVA 1.4B, 576개 입력 패치, K64·K128, 동일한 Attention 순위 및 제거·보충 규칙에서 비교했다. 본평가는 679장·1,074문항, 개발셋은 110장·160문항이다. [평가 부분집합과 채점](METHODOLOGY.md)
 
-1. **Old Normalization.** 세 지표의 개발셋 평균 계수를 `μ_E/90`으로 맞춰 기존 임계값 스케일에서 교체를 비교했다.
-2. **Mean Normalization 및 Fixed-1.** 개발셋 평균으로 각각 나눈 계수와 상수 1을 비교했다. 이 단계를 정확도의 주 비교로 사용한다.
-3. **튜닝과 본평가.** 초기 42개 조합을 평가하고 추가 23개를 개발셋에서 비교했다. 전체 65개의 공동 최고는 α=0.04·상한 0.50이었다. 이 공동 설정에만 기존 Tuned 본평가 결과가 있다. 추가 grid에서 발견된 다른 후보는 본평가하지 않았다.
-4. **보완 분석.** 기존 응답·캐시·선택을 활용한 예산 원인분석, 복잡도 분포 및 공간 지표, POPE 오류와 동일 High 선택 과정 비교를 수행했다. High 비교에서 새로 계산한 4,074개는 세 지표의 **CPU 토큰 선택 조건**이다. 세 High 방법의 전체 정확도는 평가하지 않았다.
+1. **Mean Normalization 및 Fixed-1.** 개발셋 평균으로 각각 나눈 계수와 상수 1을 비교했다. 이 단계를 정확도의 주 비교로 사용한다. 공식 기준값 90을 적용한 보조 정규화 실험의 집계는 원본 자료로 보존한다.
+2. **튜닝과 본평가.** 초기 42개 조합을 평가하고 추가 23개를 개발셋에서 비교했다. 전체 65개의 공동 최고는 α=0.04·상한 0.50이었다. 이 공동 설정에만 기존 Tuned 본평가 결과가 있다. 추가 grid에서 발견된 다른 후보는 본평가하지 않았다.
+3. **보완 분석.** 기존 응답·캐시·선택을 활용한 예산 원인분석, 복잡도 분포 및 공간 지표, POPE 오류와 동일 High 선택 과정 비교를 수행했다. High 비교에서 새로 계산한 4,074개는 세 지표의 **CPU 토큰 선택 조건**이다. 세 High 방법의 전체 정확도는 평가하지 않았다.
 
 ## 성능과 불확실성
 
@@ -56,7 +55,7 @@ K64 선택은 679장 전체에서 K128 선택에 포함됐다. 추가 43,456개 
 | Fixed-1 | 31.10 | 94.74 | 0.861 |
 | Laplacian Tuned | 25.74 | 88.45 | 0.858 |
 
-Default의 α=0.01·상한 0.25에서는 기본 ERank-Old의 예산 내 Backfill이 K64 0.20%, K128 16.39%이며 ERank-Mean은 0.05%, 13.59%였다. K128에서 ERank-Old의 이미지 발생률은 67.75%였지만 예산 대부분은 Greedy였다. High에서는 지표 간 선택 Jaccard와 네 지표 각각의 순수 Attention Top-K 대비 선택 Jaccard가 Default보다 높아졌다. 순수 Attention Top-K의 본평가 정확도는 비교하지 않았다. 두 하이퍼파라미터를 함께 변화시킨 설정 비교이므로 α와 상한의 개별 효과는 분리할 수 없다. Laplacian 방식 밖에서도 Backfill이 크게 늘었으며, 다른 보충 규칙을 같은 예산과 같은 Greedy prefix에서 정확도까지 비교한 자료는 없다. 세 High 방법의 원장에서 확인한 정확한 입력 재사용 범위는 일부 문항이었다. [High 선택 및 입력 커버리지](../results/matched-threshold-reuse-summary.csv) · [선택 중복](../figures/matched-threshold-overlap.png)
+Default의 α=0.01·상한 0.25에서 ERank-Mean의 예산 내 Backfill은 K64 0.05%, K128 13.59%였으며, K128의 이미지 발생률은 63.03%였다. 예산 대부분은 Greedy로 채워졌다. High에서는 지표 간 선택 Jaccard와 네 지표 각각의 순수 Attention Top-K 대비 선택 Jaccard가 Default보다 높아졌다. 순수 Attention Top-K의 본평가 정확도는 비교하지 않았다. 두 하이퍼파라미터를 함께 변화시킨 설정 비교이므로 α와 상한의 개별 효과는 분리할 수 없다. Laplacian 방식 밖에서도 Backfill이 크게 늘었으며, 다른 보충 규칙을 같은 예산과 같은 Greedy prefix에서 정확도까지 비교한 자료는 없다. 세 High 방법의 원장에서 확인한 정확한 입력 재사용 범위는 일부 문항이었다. [High 선택 및 입력 커버리지](../results/matched-threshold-reuse-summary.csv) · [선택 중복](../figures/matched-threshold-overlap.png)
 
 ## 특징 및 공간, POPE 오류
 
@@ -68,7 +67,7 @@ POPE에서 ERank-Mean 대비 FP가 K64 165→147, K128 158→140으로 줄었다
 
 K64 Mean Default Laplacian의 복잡도 시간은 약 1.62ms로 ERank-Mean 7.84ms보다 약 79.3% 낮았다. 절감된 6.22ms는 ERank-Mean E2E 평균의 약 0.46%였다. 이미 계산한 Attention으로 구한 AttEntropy-Mean의 복잡도 계산은 0.16ms로 더 저렴했다. 전체 E2E 평균은 1,354.07ms와 1,350.84ms였다. K128에서도 Mean Default가 더 빠른 E2E를 보이지 않았다. Tuned의 독립 E2E 평균은 소폭 낮았으나 대표 30장의 생성 길이 및 별도 측정 세션 차이를 포함한 값이다. 캐시 기반 실험 처리 시간은 실제 E2E와 구분했다. [지연 시간과 측정 조건](EXPERIMENT_RESULTS.md#latency)
 
-비교의 결론은 **이번 TinyLLaVA 부분집합에서 Laplacian으로 기존 복잡도 지표를 교체할 명확한 정확도 또는 종단 간 추론 이점을 확인하지 못했다**는 것이다. High에서 Backfill이 증가하는 선택 과정은 지표를 가로질러 관찰됐다. 그 과정과 K128의 Tuned 개선이 함께 관찰됐지만, 보충 규칙 자체가 정확도를 높였는지는 검증하지 않았다. 기존 ERank-Old K128에서는 Backfill이 이미지 67.75%, 예산 16.39%에 나타났으나 Tuned 수준의 대규모 보충은 관찰되지 않았다. 이 연구의 범위에서는 Backfill 규칙 변경을 진행하지 않았으며, 보충 규칙 자체의 정확도 효과와 순수 Attention Top-K의 본평가 비교는 후속 검증으로 남는다. 한 모델, 고정 코호트, 반복 평가 및 작은 개발셋, 비대칭 탐색의 한계를 가진다. [가설별 판단](HYPOTHESIS_VERIFICATION.md)
+비교의 결론은 **이번 TinyLLaVA 부분집합에서 Laplacian으로 기존 복잡도 지표를 교체할 명확한 정확도 또는 종단 간 추론 이점을 확인하지 못했다**는 것이다. High에서 Backfill이 증가하는 선택 과정은 지표를 가로질러 관찰됐다. 그 과정과 K128의 Tuned 개선이 함께 관찰됐지만, 보충 규칙 자체가 정확도를 높였는지는 검증하지 않았다. 이 연구의 범위에서는 Backfill 규칙 변경을 진행하지 않았으며, 보충 규칙 자체의 정확도 효과와 순수 Attention Top-K의 본평가 비교는 후속 검증으로 남는다. 한 모델, 고정 코호트, 반복 평가 및 작은 개발셋, 비대칭 탐색의 한계를 가진다. [가설별 판단](HYPOTHESIS_VERIFICATION.md)
 
 ## 공개 자료의 범위
 

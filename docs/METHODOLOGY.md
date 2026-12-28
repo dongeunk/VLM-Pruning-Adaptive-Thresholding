@@ -12,7 +12,7 @@
 
 Effective Rank는 post-projector 특징을 FP32에서 평균 중심화하여 계산한 Gram matrix 고유값의 제곱근을 정규화한 분포 $p$에서 `exp(−Σ p log p)`로 구한다. NSD나 고유값 단순 합을 대신 쓰지 않는다. 공식 구현과 동일하게 고유값 하한(1e-12)을 적용한다. 모든 중심화 특징이 0인 퇴화 입력에서는 이 하한 때문에 유효 순위가 패치 수에 가까워질 수 있다. 기존 실험과의 수치 일관성을 위해 구현은 유지했으며, 실제 평가 표본에 이러한 입력이 존재하거나 결과에 영향을 주었다는 근거는 없다. Attention Entropy는 음이 아닌 CLS Attention을 합 1로 정규화한 뒤 `−Σ p log p`를 적용한다. Laplacian Variance는 동일 RGB uint8 model crop을 OpenCV RGB→gray로 바꾸고, `ksize=1`, `CV_64F`, `BORDER_REFLECT_101`로 계산한 응답의 모분산이다.
 
-Mean Normalization의 개발셋 고정 평균은 `μ_E=174.35060293024236`, `μ_H=4.836210733533953`, `μ_L=1733.936923038206`이다. 각각 $C_E=E/μ_E$, $C_H=H/μ_H$, $C_L=L/μ_L$를 적용한다. Fixed-1의 $C$는 항상 1이다. Old 계수는 `E/90`, `(H/μ_H)×(μ_E/90)`, `(L/μ_L)×(μ_E/90)`로, 개발셋의 평균을 `μ_E/90`으로 맞췄다. 주 비교에서는 Mean Normalization을 사용한다. [분포 통계](../results/complexity-distribution.csv)
+Mean Normalization의 개발셋 고정 평균은 `μ_E=174.35060293024236`, `μ_H=4.836210733533953`, `μ_L=1733.936923038206`이다. 각각 $C_E=E/μ_E$, $C_H=H/μ_H$, $C_L=L/μ_L$를 적용한다. Fixed-1의 $C$는 항상 1이다. 주 비교는 공식 Effective Rank 기준값 90 대신 개발셋 평균을 사용한 공통 조건이다. 보조 정규화 실험의 원본 계수 및 결과는 재현 코드와 집계에 보존되어 있다. [분포 통계](../results/complexity-distribution.csv)
 
 ## Greedy Selection and Backfill
 
@@ -40,6 +40,6 @@ POPE는 본문에서 공식 Yes/No 휴리스틱에 따른 F1을 사용한다. GQ
 
 ## Pairing and scope
 
-같은 이미지에서 방법과 예산을 짝지어 10,000회, Seed 42의 cluster bootstrap을 실시했다. 여러 POPE 질문은 이미지 단위로 같이 뽑고 매 반복마다 F1을 혼동행렬 총합에서 재계산했다. 각 반복에서 Full 분모도 다시 구했다. Mean의 지표, Fixed 및 정규화 방식 비교는 각각 4개, 6개, 6개 대비를 별도 Bonferroni family로 보정했다. 튜닝과 사후 분석은 원본 결과에 기록된 별도 family를 사용했다. 점추정치와 선택 결과가 두 벤치마크 또는 방법 간 인과효과를 입증하지는 않는다. [원본 보정 결과](../results/mean-normalization-bootstrap.csv)
+같은 이미지에서 방법과 예산을 짝지어 10,000회, Seed 42의 cluster bootstrap을 실시했다. 여러 POPE 질문은 이미지 단위로 같이 뽑고 매 반복마다 F1을 혼동행렬 총합에서 재계산했다. 각 반복에서 Full 분모도 다시 구했다. 주 지표 비교와 Fixed 대비는 각각 4개, 6개 대비를 별도 Bonferroni family로 보정했다. 보조 정규화 비교는 별도 가족으로 보존했다. 튜닝과 사후 분석은 원본 결과에 기록된 별도 family를 사용했다. 점추정치와 선택 결과가 두 벤치마크 또는 방법 간 인과효과를 입증하지는 않는다. [원본 보정 결과](../results/mean-normalization-bootstrap.csv)
 
 공개 helper는 입력을 안전하게 공급받은 경우 선택과 저장 응답 채점을 재현한다. 아카이브 행정, 원본 TinyLLaVA generation hook, 프라이빗 이미지·응답·캐시는 별도 연구 환경에 보존되어 있다. [재현 범위](REPRODUCE.md)

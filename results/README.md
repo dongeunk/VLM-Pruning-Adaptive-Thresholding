@@ -1,6 +1,6 @@
 # 공개 결과 파일
 
-이 폴더는 기존 연구의 집계 CSV를 원본 정밀도로 제공한다. [ARCHIVED_SHA256.json](ARCHIVED_SHA256.json)의 경로는 저장소 루트 기준이며, 검증된 집계와 원래 그림의 복사본 해시다. 문서에는 비교에 필요한 표시 자릿수를 사용한다. 비공개 캐시와 응답 원장은 포함되지 않는다.
+이 폴더는 기존 연구의 집계 CSV를 원본 정밀도로 제공한다. [ARCHIVED_SHA256.json](ARCHIVED_SHA256.json)의 경로는 저장소 루트 기준이며, 검증된 집계와 원래 그림의 복사본 해시다. 문서에는 비교에 필요한 표시 자릿수를 사용한다. 주요 비교에서 제외한 보조 정규화 조건(Old 계열)도 원본 CSV와 보관 그림에 유지했다. 새 주요 비교 전용 그림은 [성능](../figures/main-relative-performance-primary.png) 및 [Greedy/Backfill](../figures/greedy-and-backfill-primary.png)이며, [이전 성능 그림](../figures/main-relative-performance.png)·[이전 Backfill 그림](../figures/greedy-and-backfill.png)은 해시 검증용 보관본이다. 비공개 캐시와 응답 원장은 포함되지 않는다.
 
 | 내용 | 파일 |
 | --- | --- |
