@@ -10,15 +10,15 @@ TinyLLaVA 1.4B · 576개 시각 토큰 · K64/K128 · 본평가 679장·1,074문
 - **Adaptive Threshold의 역할:** Effective Rank, Attention Entropy, Fixed-1의 성능 차이가 작았으며, 세 방법 모두 Greedy 선택 단계의 상당 부분에서 임계값 상한에 도달했다. 복잡도 지표의 영향이 상한에 의해 제한될 가능성을 시사한다.
 - **Backfill 메커니즘:** 높은 임계값 설정에서 Laplacian뿐 아니라 다른 복잡도 지표에서도 Attention Backfill이 크게 증가했다. 높은 임계값에서 최종 선택이 Attention Top-K에 가까워지는 현상을 관찰했다.
 
-| 방법 | K64 (%) | K128 (%) | Joint (%) |
-| --- | ---: | ---: | ---: |
-| ERank-Mean | **94.73** | 96.14 | 95.44 |
-| AttEntropy-Mean | 94.67 | 96.32 | **95.50** |
-| Fixed-1 | 94.53 | 95.73 | 95.13 |
-| Laplacian Default | 93.08 | 96.09 | 94.58 |
-| Laplacian Tuned | 92.67 | **97.43** | 95.05 |
+| 방법 | K64 (%) | K128 (%) |
+| --- | ---: | ---: |
+| ERank-Mean | **94.73** | 96.14 |
+| AttEntropy-Mean | 94.67 | 96.32 |
+| Fixed-1 | 94.53 | 95.73 |
+| Laplacian Default | 93.08 | 96.09 |
+| Laplacian Tuned | 92.67 | **97.43** |
 
-평균 상대 성능은 각 벤치마크의 점수를 해당 벤치마크의 Full 점수로 나눈 뒤 동일 가중 평균한 값이다. Joint는 반올림 전 K64·K128 평균 상대 성능의 동일 가중 평균을 소수 둘째 자리까지 표시했다. 굵은 값은 열별 최고 점추정치이며, 통계적으로 우월함을 뜻하지 않는다.
+평균 상대 성능은 각 벤치마크의 점수를 해당 벤치마크의 Full 점수로 나눈 뒤 동일 가중 평균한 값이다. 굵은 값은 열별 최고 점추정치이며, 통계적으로 우월함을 뜻하지 않는다.
 
 ![K64와 K128에서 ERank-Mean, AttEntropy-Mean, Fixed-1 및 두 Laplacian 설정의 Full 대비 평균 상대 성능](figures/main-relative-performance-primary.png)
 
