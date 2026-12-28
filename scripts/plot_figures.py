@@ -41,7 +41,8 @@ def conceptual_diagram(output):
 
 def plot_performance(output):
     data = pd.read_csv(ROOT/'results/main-and-development-performance.csv')
-    labels={'ERank-Mean':'Effective Rank','AttEntropy-Mean':'Attention entropy','Fixed-1':'Fixed-1',
+    labels={'ERank-Old':'Effective Rank (Old)','ERank-Mean':'Effective Rank (Mean)',
+            'AttEntropy-Mean':'Attention entropy (Mean)','Fixed-1':'Fixed-1',
             'Laplacian-Mean':'Laplacian default','Laplacian-Tuned-Joint':'Laplacian tuned'}
     fig,ax=plt.subplots(figsize=(8.5,4.4),layout='constrained')
     for method,label in labels.items():

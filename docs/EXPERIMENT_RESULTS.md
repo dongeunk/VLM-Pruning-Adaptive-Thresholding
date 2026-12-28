@@ -2,6 +2,8 @@
 
 모든 수치는 기존 집계 CSV를 표시 자릿수에 맞춰 옮겼다. 평균 상대 성능은 벤치마크별 Full 대비 비율의 동일 가중 평균이며, Accuracy 단일 항목과 구분한다. 원본 정밀도는 CSV에서 확인할 수 있다. [원본 성능 CSV](../results/main-and-development-performance.csv)
 
+Joint는 두 예산의 반올림 전 평균 상대 성능을 동일 가중 평균해 소수 둘째 자리까지 표시한다.
+
 ## 본평가 주요 비교
 
 | 방법 | K | POPE F1 (%) | GQA Accuracy (%) | TextVQA Accuracy (%) | 평균 상대 성능 (%) |
@@ -151,6 +153,17 @@
 
 ## Backfill, 선택 지표 및 POPE
 
+Default의 Greedy 선택 단계에서 임계값 상한에 도달한 비율(이미지별 비율의 평균)은 다음과 같다. ERank·Entropy·Fixed-1에서 복잡도 계수의 직접 영향이 제한될 가능성을 시사하지만, 초기 선택·제거 경로가 달라질 수 있으므로 성능 차이의 인과적 설명은 아니다.
+
+| 방법 | K64 (%) | K128 (%) |
+| --- | ---: | ---: |
+| ERank-Mean | 71.83 | 82.97 |
+| AttEntropy-Mean | 72.35 | 83.50 |
+| Fixed-1 | 72.91 | 83.93 |
+| Laplacian-Mean | 49.72 | 68.80 |
+
+[cap_rate 원본 집계](../results/matched-threshold-summary.csv)
+
 | 방법 | K | 평균 Greedy | 평균 Backfill | Backfill 예산 비율 | 발생 이미지 비율 |
 | --- | --- | --- | --- | --- | --- |
 | ERank-Old | 64 | 63.87 | 0.13 | 0.20% | 2.65% |
@@ -175,6 +188,15 @@
 | Fixed-1 | 128 | 33.26 | 94.74 | 74.02% | 0.944 |
 | Laplacian-Mean | 128 | 39.55 | 88.45 | 69.10% | 1.000 |
 
+동일 조건의 순수 Attention Top-K 대비 Jaccard는 다음과 같다. 이 수치는 선택 ID의 겹침이며 순수 Top-K의 본평가 정확도는 측정하지 않았다.
+
+| 방법 | K64 Default | K64 High | K128 Default | K128 High |
+| --- | ---: | ---: | ---: | ---: |
+| ERank-Mean | 0.383 | 0.637 | 0.395 | 0.862 |
+| AttEntropy-Mean | 0.381 | 0.637 | 0.397 | 0.861 |
+| Fixed-1 | 0.381 | 0.637 | 0.397 | 0.861 |
+| Laplacian-Mean | 0.502 | 0.624 | 0.430 | 0.858 |
+
 특징과 공간의 Coverage를 서로 다른 지표로 유지했다. 선택 ERank, 평균 쌍별 및 최근접 코사인 거리, 특징 Coverage, Attention 및 공간 분포의 K별 통계는 [특징·공간 요약](../results/feature-spatial-summary.csv)에 있다. POPE의 절대 FP/FN, F1은 [혼동행렬](../results/pope-confusion.csv)에서 확인할 수 있고 [문항 전환의 집계 및 보정 신뢰구간](../results/pope-error-transitions.csv)과 [POPE Bootstrap](../results/pope-bootstrap.csv)을 따로 제공한다.
 
 <a id="latency"></a>
@@ -194,5 +216,7 @@
 | 128 | Fixed-1 | 0.00 | 27.19 | 694.99 | 1660.24 |
 | 128 | Laplacian-Mean | 1.63 | 26.90 | 694.76 | 1669.36 |
 | 128 | Laplacian-Tuned-Joint | 1.70 | 23.36 | 690.23 | 1653.32 |
+
+K64에서 Laplacian Default의 복잡도 계산 절감은 6.22ms(ERank-Mean 대비 약 79.3%)였고, 해당 ERank-Mean E2E 평균 대비 약 0.46% 규모였다. AttEntropy-Mean은 0.16ms였다. 관측된 E2E 차이로 정확도나 시간의 동등성을 주장하지 않는다.
 
 ![가지치기 전체 시간과 E2E의 기존 독립 지연 비교](../figures/latency.png)

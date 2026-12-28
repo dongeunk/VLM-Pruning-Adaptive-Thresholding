@@ -8,7 +8,9 @@
 
 ## Complexity and normalization
 
-Effective Rank는 post-projector 특징을 FP32에서 평균 중심화하여 계산한 Gram matrix 고유값의 제곱근을 정규화한 분포 $p$에서 `exp(−Σ p log p)`로 구한다. NSD나 고유값 단순 합을 대신 쓰지 않는다. Attention Entropy는 음이 아닌 CLS Attention을 합 1로 정규화한 뒤 `−Σ p log p`를 적용한다. Laplacian Variance는 동일 RGB uint8 model crop을 OpenCV RGB→gray로 바꾸고, `ksize=1`, `CV_64F`, `BORDER_REFLECT_101`로 계산한 응답의 모분산이다.
+원논문 Appendix B.2, Table 11은 Effective Rank를 Attention Entropy로 대체하는 방법을 이미 비교했다. 이 연구의 Entropy 조건은 해당 비교를 TinyLLaVA와 자체 개발셋 기준값으로 이식한 비교군이다. [AgilePruner](https://openreview.net/forum?id=2NLkhPex1M)
+
+Effective Rank는 post-projector 특징을 FP32에서 평균 중심화하여 계산한 Gram matrix 고유값의 제곱근을 정규화한 분포 $p$에서 `exp(−Σ p log p)`로 구한다. NSD나 고유값 단순 합을 대신 쓰지 않는다. 공식 구현과 동일하게 고유값 하한(1e-12)을 적용한다. 모든 중심화 특징이 0인 퇴화 입력에서는 이 하한 때문에 유효 순위가 패치 수에 가까워질 수 있다. 기존 실험과의 수치 일관성을 위해 구현은 유지했으며, 실제 평가 표본에 이러한 입력이 존재하거나 결과에 영향을 주었다는 근거는 없다. Attention Entropy는 음이 아닌 CLS Attention을 합 1로 정규화한 뒤 `−Σ p log p`를 적용한다. Laplacian Variance는 동일 RGB uint8 model crop을 OpenCV RGB→gray로 바꾸고, `ksize=1`, `CV_64F`, `BORDER_REFLECT_101`로 계산한 응답의 모분산이다.
 
 Mean Normalization의 개발셋 고정 평균은 `μ_E=174.35060293024236`, `μ_H=4.836210733533953`, `μ_L=1733.936923038206`이다. 각각 $C_E=E/μ_E$, $C_H=H/μ_H$, $C_L=L/μ_L$를 적용한다. Fixed-1의 $C$는 항상 1이다. Old 계수는 `E/90`, `(H/μ_H)×(μ_E/90)`, `(L/μ_L)×(μ_E/90)`로, 개발셋의 평균을 `μ_E/90`으로 맞췄다. 주 비교에서는 Mean Normalization을 사용한다. [분포 통계](../results/complexity-distribution.csv)
 
@@ -23,7 +25,7 @@ $$\tau_t=\min(\tau_{\max},\alpha\,r_t\,C), \qquad r_t\in\{1,\ldots,576\}.$$
 3. K에 도달하기 전에 후보를 소진하면 최초 Attention 내림차순에서 미선택 토큰을 가져와 K까지 채운다. 이전 거리 단계에서 제거한 토큰도 이 단계에서 복원될 수 있다.
 4. 최종 ID를 원래 패치 순서로 정렬해 모델에 전달한다.
 
-Default는 α=0.01, 상한=0.25, Tuned는 α=0.04, 상한=0.50이다. Fixed-1은 복잡도만 고정하므로 Attention 순위에 따라 임계값은 여전히 바뀐다. Full에는 576개 토큰을 넣는다. [보관된 선택기와 검증 코드](../src/agilepruner_laplacian/selector.py) · [AgilePruner 원 구현](https://github.com/cvsp-lab/AgilePruner/blob/6829283ded10bdec58361512a32676c71bbd17d3/llava/model/llava_arch.py)
+Default는 α=0.01, 상한=0.25, Tuned는 α=0.04, 상한=0.50이다. Fixed-1은 복잡도만 고정하므로 Attention 순위에 따라 임계값은 여전히 바뀐다. 모든 패치에 동일한 정적 임계값 또는 순수 Attention Top-K를 사용하는 조건과는 다르다. 상한 도달률은 실제 Greedy 선택 단계 중 상한에 도달한 비율의 이미지별 평균(cap_rate)으로 보고한다. Backfill 단계에는 제거 임계값을 적용하지 않는다. Full에는 576개 토큰을 넣는다. [보관된 선택기와 검증 코드](../src/agilepruner_laplacian/selector.py) · [AgilePruner 원 구현](https://github.com/cvsp-lab/AgilePruner/blob/6829283ded10bdec58361512a32676c71bbd17d3/llava/model/llava_arch.py)
 
 ## Evaluation subsets
 
