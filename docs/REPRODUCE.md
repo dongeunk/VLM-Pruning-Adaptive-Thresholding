@@ -2,10 +2,16 @@
 
 ## 후속 실험의 공개 집계 확인
 
-저장소 루트에서 아래 첫 명령으로 후속 CSV 해시, 192개 조합의 두 예산 대응, α별 Fixed 성능, 정책별 최고점과 Fold별 α를 점검한다. Python 표준 라이브러리만 필요하다. 두 번째 명령은 NumPy, Matplotlib과 한글 글꼴(예를 들어 Noto Sans CJK)이 설치된 환경에서 README의 그림 두 개를 새 폴더에 생성한다.
+저장소 루트에서 첫 두 명령은 Python 표준 라이브러리만으로 실행할 수 있다.
+
+1. `check_followup.py`는 후속 CSV 19개의 해시, 192개 조합의 두 예산 대응, α별 Fixed 성능, 정책별 최고점과 Fold별 α를 점검한다.
+2. `check_matched_grid30.py`는 [같은 상·하한의 30개 조건](../results/matched-grid30/README.md)에서 네 방법의 점수를 비교한다. Trimmed가 ERank와 AttEntropy를 함께 앞선 횟수는 K64 1회, K128 21회, 두 예산 평균 14회다. 동점은 승수에서 제외한다.
+
+세 번째 명령은 NumPy, Matplotlib과 한글 글꼴(예를 들어 Noto Sans CJK)이 설치된 환경에서 README의 그림 두 개를 새 폴더에 생성한다.
 
 ```bash
 python scripts/check_followup.py
+python scripts/check_matched_grid30.py
 python scripts/plot_followup.py build/followup
 ```
 

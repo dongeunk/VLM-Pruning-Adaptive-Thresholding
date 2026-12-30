@@ -25,7 +25,7 @@
 
 **상위 10%를 평균 계산에서만 제외하자 K128에서 두 기본 비교군을 앞섰다.** 계수 상한을 1.05로 두면 K64에서도 두 기본 비교군을 앞섰다. 이때의 상한은 Laplacian에만 적용했다.
 
-네 방법 모두에 같은 상·하한을 적용한 30개 조건에서는 결과가 달랐다. Laplacian-Trimmed가 ERank와 AttEntropy를 동시에 앞선 조건은 **K128에서 21개, K64에서 1개**였다. [동일 조건 비교](docs/NORMALIZATION_ANALYSIS.md)
+네 방법 모두에 같은 상·하한을 적용한 30개 조건에서는 결과가 달랐다. Laplacian-Trimmed가 ERank와 AttEntropy를 동시에 앞선 조건은 **K128에서 21개, K64에서 1개**였다. [30개 조건 전체 성능표](results/matched-grid30/README.md) · [정규화 분석](docs/NORMALIZATION_ANALYSIS.md)
 
 ### 1.2 이미지마다 복잡도를 계산하는 것이 유리했나?
 
@@ -142,7 +142,11 @@ Laplacian에만 유리한 설정을 찾았을 가능성을 점검하기 위해 �
 | Laplacian-Mean | 94.041 | 96.394 | 0 | 6 |
 | Laplacian-Trimmed | 94.532 | **96.533** | 1 | **15** |
 
-K128에서 Trimmed가 두 기존 지표를 앞선 21개 중 15개에서는 Laplacian-Mean까지 앞섰다. 두 예산에서 모두 기존 지표를 앞선 유일한 범위는 **0.90~1.00**이었다. 이 범위에서 Fixed-1과 선택한 패치의 평균 Jaccard 유사도는 K64 **0.954**, K128 **0.978**이었다.
+[K64 전체 표](results/matched-grid30/README.md#k64) · [K128 전체 표](results/matched-grid30/README.md#k128) · [두 예산 평균](results/matched-grid30/README.md#average)
+
+특히 하한이 0, 0.25, 0.50인 **18개 조건 모두에서 K128은 Trimmed가 ERank와 AttEntropy를 앞섰고, K64는 ERank가 Trimmed를 앞섰다.** K128에서 Trimmed가 두 지표를 앞선 21개 중 일반 Laplacian까지 앞선 경우는 15개였다.
+
+두 예산에서 모두 기존 지표를 앞선 유일한 범위는 **0.90~1.00**이었다. 이 범위에서 Fixed-1과 선택한 패치의 평균 Jaccard 유사도는 K64 **0.954**, K128 **0.978**이었다.
 
 **거의 같은 토큰을 고른다면 이미지별 복잡도를 계산할 필요가 있을까?** [정규화 실험과 30개 조건 상세](docs/NORMALIZATION_ANALYSIS.md)
 

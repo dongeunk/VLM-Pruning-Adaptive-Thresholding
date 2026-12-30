@@ -11,5 +11,11 @@
   "results/normalization/matched-summary.csv": "e48cefcf30306513ffd97fe00856a88fd834f0198798726251b65883483011bd",
   "results/normalization/ranking-k128.csv": "f909bc81e30a43109d426793c4a67d23b3e63210d72e6f6e6c1f118e58c8c5de",
   "results/normalization/ranking-k64.csv": "6efe0eacbf3f0ce9da4c9d07c9fb70222cfe0b830d2f3f940807b4ab3b60287d",
-  "results/normalization/selection-mechanism.csv": "c2009041e8d8754ef47f0de9c9e231839518e6388d1f6d393af3e78a0cc9a475"
+  "results/normalization/selection-mechanism.csv": "c2009041e8d8754ef47f0de9c9e231839518e6388d1f6d393af3e78a0cc9a475",
+  "results/matched-grid30/bootstrap-results.csv": "ad41bac87694c021e7364cb79a64b5305bd028fb51a100fb538d97b995db1cac",
+  "results/matched-grid30/core4-analysis.csv": "d963aeff29565185851a2e798e6f5723dfd81cc9335241a290cf44fa5667667a",
+  "results/matched-grid30/pairwise-win-rates.csv": "2ef91530aa0ccbb5b5e33b4043de5cf56319b91f0a73cc344f8e52182d86ad9d",
+  "results/matched-grid30/ranking-average.csv": "7c72194c2da5de80aad31776c0dfe2aec031683ae275a34b962c5dd0f1c508f9",
+  "results/matched-grid30/ranking-k128.csv": "116d80e8fb84916104c2367d8fac80cc8904ba67e8d97212c2a62090f9b7f4ad",
+  "results/matched-grid30/ranking-k64.csv": "cdb51b8bd314c62d27181dec55516657ada48156d226746f1a114203180cc12e"
 }

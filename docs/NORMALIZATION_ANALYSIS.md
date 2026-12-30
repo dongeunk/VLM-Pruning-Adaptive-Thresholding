@@ -57,8 +57,10 @@ Tuned K64에서 상한 1.5에 걸린 115장 중 81장의 선택이 달라졌고,
 | --- | ---: | ---: | --- |
 | ERank-Mean | **95.560** | 95.718 | 0.75 / 1.10 |
 | AttEntropy-Mean | 95.467 | 95.495 | 0.00 / 1.05 |
-| Laplacian-Mean | 95.217 | 95.556 | 0.50 / 1.05 |
+| Laplacian-Mean | 95.218 | 95.556 | 0.50 / 1.05 |
 | Laplacian-Trimmed | 95.532 | **95.968** | 0.00 / 1.05 |
+
+[30개 조건 전체 표와 원본 CSV](../results/matched-grid30/README.md)에서 예산별 결과를 확인할 수 있다. 기존 [보고서 요약](../results/normalization/matched-summary.csv)에는 Laplacian-Mean 평균이 95.217%로 기재됐다. 위 표는 원본 30행의 평균 95.217531%를 소수 셋째 자리로 반올림했다.
 
 Trimmed의 두 예산 평균은 원래 Laplacian보다 24/30개 조건에서 높았다. 대응 평균 차이는 +0.315%p, 동시 95% 구간은 [−0.226, +0.855]였다. 두 예산 평균으로 ERank와 AttEntropy를 동시에 앞선 조건은 14/30개였다.
 
@@ -73,6 +75,6 @@ Trimmed의 두 예산 평균은 원래 Laplacian보다 24/30개 조건에서 높
 
 Trimmed에서 하한 0, 상한 1.05는 고유 계수 395개를 남겼다. 하한 0.90, 상한 1.00에서는 42개만 남았다. 후자는 두 예산 모두 기존 두 지표를 앞섰지만 Fixed-1과 패치 집합이 완전히 일치한 이미지도 51.8%와 56.7%였다. 이 관찰이 Fixed 및 Shuffled 비교로 이어졌다.
 
-이미지 단위 paired cluster bootstrap 10,000회에서 전체 1,092개 대비의 동시 95% 구간은 모두 0을 포함했다. 순위와 승수는 이 표본의 기술 통계다.
+이미지 단위 paired cluster bootstrap 10,000회에서 전체 1,092개 대비의 [비교군별 동시 95% 구간](../results/matched-grid30/bootstrap-results.csv)은 모두 0을 포함했다. 순위와 승수는 이 표본의 기술 통계다.
 
-[동일 범위 비교 요약](../results/normalization/matched-summary.csv) · [Fixed-1과 선택 비교](../results/normalization/fixed1-comparison.csv) · [토큰 선택 통계](../results/normalization/selection-mechanism.csv)
+[방법별 승패](../results/matched-grid30/pairwise-win-rates.csv) · [핵심 4개 조건](../results/matched-grid30/core4-analysis.csv) · [Fixed-1과 선택 비교](../results/normalization/fixed1-comparison.csv) · [토큰 선택 통계](../results/normalization/selection-mechanism.csv)
