@@ -23,9 +23,11 @@ K64와 K128은 남기는 시각 토큰 수다. 각 점수는 토큰 576개를 �
 | Laplacian-Trimmed | 평균 계산에서 상위 10% 제외 | 94.121 | 96.458 | 95.289 |
 | Laplacian-Trimmed + 상한 1.05 | 정규화 후 복잡도 계수도 제한 | **94.823** | 97.112 | **95.968** |
 
-상위 10%를 평균 계산에서만 제외한 Laplacian-Trimmed는 K128에서 ERank와 AttEntropy를 앞섰다. Laplacian-Trimmed에만 복잡도 계수 상한 1.05를 적용하자 K64에서도 두 기본 비교군을 앞섰고, **두 예산 평균은 95.968%로 위 여섯 설정 중 가장 높았다.**
+상위 10%를 평균 계산에서만 제외한 Laplacian-Trimmed는 K128에서 ERank와 AttEntropy를 앞섰다. 위 표의 마지막 행처럼 Laplacian-Trimmed에만 계수 상한 1.05를 적용하면 K64에서도 두 기본 비교군을 앞섰다.
 
-네 방법 모두에 같은 상·하한을 적용한 30개 조건에서는 결과가 달랐다. Laplacian-Trimmed가 ERank와 AttEntropy를 동시에 앞선 조건은 **K128에서 21개, K64에서 1개**였다. [30개 조건 전체 성능표](results/matched-grid30/README.md) · [정규화 분석](docs/NORMALIZATION_ANALYSIS.md)
+**네 방법 모두에 동일한 계수 상한 1.05를 적용했을 때도 Laplacian-Trimmed가 두 예산 평균 95.968%로 1위를 기록했다.** 이때 K64 1위는 ERank-Mean, K128 1위는 Laplacian-Trimmed였다. [동일 상한 비교표](#cap-105)
+
+상·하한을 바꿔 가며 비교한 30개 조건 중 Laplacian-Trimmed가 ERank와 AttEntropy를 동시에 앞선 조건은 **K128에서 21개, K64에서 1개**였다. [30개 조건 전체 성능표](results/matched-grid30/README.md) · [정규화 분석](docs/NORMALIZATION_ANALYSIS.md)
 
 ### 1.2 이미지마다 복잡도를 계산하는 것이 유리했나?
 
@@ -151,6 +153,27 @@ Laplacian의 제외율과 상·하한을 조합해 중복을 뺀 192개 설정�
 ![상위 10% 제외 후 K64와 K128의 30개 하한·상한별 상대 성능](figures/trimmed-bounds.png)
 
 Laplacian에만 유리한 설정을 찾았을 가능성을 점검하기 위해 네 방법에 같은 30개 범위를 적용했다.
+
+<a id="cap-105"></a>
+
+#### 6.1 네 방법에 동일한 상한 1.05를 적용한 결과
+
+5.4와 같은 α=0.01, 임계값 상한 0.25를 유지했다. 네 방법 모두 복잡도 계수의 하한을 0으로 두고 상한을 1.05로 설정했다.
+
+| 방법 | K64 (%) | K128 (%) | 두 예산 평균 (%) |
+| --- | ---: | ---: | ---: |
+| ERank-Mean | **95.126** | 96.053 | 95.590 |
+| AttEntropy-Mean | 94.666 | 96.325 | 95.495 |
+| Laplacian-Mean | 93.906 | 96.526 | 95.216 |
+| Laplacian-Trimmed | 94.823 | **97.112** | **95.968** |
+
+**두 예산 평균 1위는 Laplacian-Trimmed(95.968%)로, 2위 ERank-Mean보다 0.378%p 높았다.** K64에서는 ERank-Mean이 앞섰지만 K128에서는 Laplacian-Trimmed가 더 큰 차이로 앞섰다.
+
+이 순위는 해당 조건에서 관측한 점수 기준이다. 다중 비교 보정 후 두 방법의 성능 차이는 통계적으로 확인되지 않았다. [원본 순위](results/matched-grid30/ranking-average.csv) · [신뢰구간](results/matched-grid30/bootstrap-results.csv)
+
+#### 6.2 상·하한 30개 조건 전체 비교
+
+상한 1.05에서 나타난 경향이 다른 범위에서도 이어지는지 확인하기 위해 예산별로 30개 조건의 평균과 단독 1위 횟수를 비교했다.
 
 | 방법 | K64 30개 평균 (%) | K128 30개 평균 (%) | K64 단독 1위 | K128 단독 1위 |
 | --- | ---: | ---: | ---: | ---: |
