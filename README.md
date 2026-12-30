@@ -126,7 +126,33 @@ POPE는 두 예산 모두에서 올랐고 GQA는 두 예산 모두에서 떨어�
 
 #### 4.3 임계값을 크게 높이면 어떤 토큰이 남을까?
 
-임계값이 높아지면 이미 고른 패치와 비슷한 후보가 더 많이 제거될 수 있다. 목표 개수를 채우기 전에 후보가 소진되면, 앞서 제거했던 패치도 Attention이 높은 순서로 다시 선택한다. 본평가 이미지 679장에서 Greedy로 처음 고른 토큰과 Backfill로 다시 채운 토큰의 수를 비교했다.
+임계값을 높이면 이미 고른 패치와 비슷한 후보가 더 많이 제거될 수 있다. 목표 개수를 채우기 전에 후보가 소진되면, 앞서 제거한 패치 중 Attention이 높은 순서로 부족한 수를 채운다. 이를 **Backfill**이라고 한다.
+
+![본평가 679장의 이미지당 평균 토큰 구성. Laplacian Tuned에서 Backfill로 채운 토큰은 K64에서 25.74개, K128에서 88.45개였다.](figures/greedy-and-backfill-ko.png)
+
+그래프에서 파란색은 처음 선택한 토큰(Greedy), 주황색은 다시 채운 토큰(Backfill)이다. Laplacian의 두 설정을 비교하면 다음과 같다.
+
+| 설정 | K64 Backfill 비중 | K128 Backfill 비중 |
+| --- | ---: | ---: |
+| Default | 0.05% | 8.52% |
+| Tuned | **40.22%** | **69.10%** |
+
+Tuned에서 K64를 K128로 늘리자 **추가된 64개 중 평균 62.70개(97.97%)를 Backfill로 채웠다.** Greedy로 고른 토큰은 평균 1.30개만 늘었다.
+
+그렇다면 Default에서 Tuned로 바꿨을 때 선택한 토큰의 특성과 답변 성능은 어떻게 달라졌을까?
+
+| 지표 | K64 (Default → Tuned) | K128 (Default → Tuned) |
+| --- | ---: | ---: |
+| Attention 보존율 | 53.37% → **63.36%** | 67.40% → **79.50%** |
+| 특징 다양성(Effective Rank) | 27.29 → **22.92** | 55.90 → **48.25** |
+| 평균 상대 성능 | 93.08% → **92.67%** | 96.09% → **97.43%** |
+
+**두 예산 모두 Attention 보존율이 높아지고 특징 다양성은 낮아졌다. 반면 답변 성능은 K64에서 떨어지고 K128에서 올랐다.**
+
+α와 임계값 상한을 함께 바꿨기 때문에 Backfill이 성능 차이를 일으켰는지는 확인할 수 없다. [9절](#backfill)에서는 임계값 상한을 0.25로 고정하고 α에 따른 변화를 살펴봤다.
+
+<details>
+<summary>Laplacian Default와 Tuned의 전체 선택 지표 펼쳐보기</summary>
 
 | 지표 | K64 Default | K64 Tuned | K128 Default | K128 Tuned |
 | --- | ---: | ---: | ---: | ---: |
@@ -137,13 +163,11 @@ POPE는 두 예산 모두에서 올랐고 GQA는 두 예산 모두에서 떨어�
 | Attention 보존율 | 53.37% | 63.36% | 67.40% | 79.50% |
 | 선택된 토큰의 Effective Rank | 27.29 | 22.92 | 55.90 | 48.25 |
 
-**Tuned에서 K64를 K128로 늘려 추가한 64개 중 평균 62.70개(97.97%)를 Backfill로 채웠다.** Greedy로 고른 토큰은 1.30개만 늘었다. 전체 128개 중 Backfill 비중은 69.10%였다.
+Backfill 발생 이미지 비율은 679장 중 한 개 이상 보충한 이미지의 비율이다. Backfill 비중은 최종 선택한 토큰 중 보충한 토큰의 비율이다.
 
-두 예산 모두 Attention 보존율이 높아지고 특징 다양성(Effective Rank)은 낮아졌다. K64에서는 비슷한 패치가 다시 들어와 담을 수 있는 정보가 제한됐을 수 있다. K128에서는 Attention이 높은 패치를 더 많이 복원해 답변에 필요한 정보를 보완했을 수 있다.
+[기존 구성 그래프](figures/greedy-and-backfill-primary.png) · [선택 지표 원본](results/matched-threshold-summary.csv) · [추가 토큰 집계](results/backfill-by-budget.csv) · [가설별 검증 결과](docs/HYPOTHESIS_VERIFICATION.md)
 
-**Backfill이 성능 차이를 일으켰는지는 확인되지 않았다.** α와 임계값 상한도 함께 바꿔 개별 효과를 구분하기 어려웠다. [9절](#backfill)에서는 상한을 0.25로 고정해 분석했다.
-
-[Greedy와 Backfill 구성 그래프](figures/greedy-and-backfill-primary.png) · [선택 지표 원본](results/matched-threshold-summary.csv) · [추가 토큰 집계](results/backfill-by-budget.csv) · [가설별 검증 결과](docs/HYPOTHESIS_VERIFICATION.md)
+</details>
 
 임계값을 높여도 K64는 개선되지 않았다. **Laplacian 계수의 분포를 바꾸면 어떨까?**
 
