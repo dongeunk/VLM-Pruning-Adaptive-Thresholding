@@ -1,196 +1,197 @@
-# VLM Visual Token Pruning — Image Complexity and Adaptive Thresholding
+# VLM Visual Token Pruning — Image Complexity and Token Budget in Adaptive Thresholding
 
-**AgilePruner의 이미지 복잡도 지표를 Laplacian Variance로 대체하면 정확도를 유지하면서 추론 효율을 높일 수 있는가?**
+**이미지의 픽셀 변화만으로 AgilePruner의 복잡도 계산을 대체할 수 있을까?**
 
-TinyLLaVA 1.4B · 576개 시각 토큰 · K64/K128 · 본평가 679장·1,074문항 · 개발셋 110장·160문항
+처음에는 Effective Rank를 계산하는 비용을 줄이기 위해 Laplacian Variance를 사용했다. 단순 교체로는 성능이 떨어졌다. 임계값을 높이자 K128에서는 점수가 올랐지만 K64에서는 더 떨어졌다. 그 차이를 이해하려고 어떤 토큰을 제거하고 다시 채웠는지, 일부 이미지가 정규화 평균에 얼마나 영향을 줬는지 살펴봤다.
 
-## 1. 핵심 연구 결과 (Key Findings)
+정규화 방식을 바꾸면서 새로운 질문이 생겼다. **성능이 오른 이유는 이미지마다 복잡도를 구분했기 때문일까, 임계값이 올라가는 속도를 바꿨기 때문일까?**
 
-- **복잡도 지표:** Laplacian Variance는 Effective Rank보다 계산 비용이 낮았지만, 정확도와 종단 간 추론 시간 모두에서 대체할 명확한 이점을 확인하지 못했다.
-- **Adaptive Threshold의 역할:** Effective Rank, Attention Entropy, Fixed-1의 성능 차이가 작았으며, 세 방법 모두 Greedy 선택 단계의 상당 부분에서 임계값 상한에 도달했다. 복잡도 지표의 영향이 상한에 의해 제한될 가능성을 시사한다.
-- **Backfill 메커니즘:** 높은 임계값 설정에서 Laplacian뿐 아니라 다른 복잡도 지표에서도 Attention Backfill이 크게 증가했다. 높은 임계값에서 최종 선택이 Attention Top-K에 가까워지는 현상을 관찰했다.
+[연구 요약](docs/RESEARCH_SUMMARY_KO.md) · [Part I · Laplacian 개선](#part-i) · [Part II · 이미지 적응성 검증](#part-ii) · [실험 결과 파일](results/README.md) · [재현 방법](docs/REPRODUCE.md)
 
-| 방법 | K64 (%) | K128 (%) |
-| --- | ---: | ---: |
-| ERank-Mean | **94.73** | 96.14 |
-| AttEntropy-Mean | 94.67 | 96.32 |
-| Fixed-1 | 94.53 | 95.73 |
-| Laplacian Default | 93.08 | 96.09 |
-| Laplacian Tuned | 92.67 | **97.43** |
+## 1. 핵심 연구 결과
 
-평균 상대 성능은 각 벤치마크의 점수를 해당 벤치마크의 Full 점수로 나눈 뒤 동일 가중 평균한 값이다. 굵은 값은 열별 최고 점추정치이며, 통계적으로 우월함을 뜻하지 않는다.
+### 1.1 Laplacian을 어떻게 바꾸면 성능이 회복됐나?
 
-![K64와 K128에서 ERank-Mean, AttEntropy-Mean, Fixed-1 및 두 Laplacian 설정의 Full 대비 평균 상대 성능](figures/main-relative-performance-primary.png)
+점수는 전체 576개 토큰을 사용한 모델(Full) 대비 세 벤치마크의 평균 상대 성능이다. K64와 K128은 남기는 시각 토큰 수다.
 
-[연구 요약](docs/RESEARCH_SUMMARY_KO.md) · [상세 보고서](docs/RESEARCH_REPORT_KO.md) · [전체 성능과 신뢰구간](docs/EXPERIMENT_RESULTS.md) · [가설 검증표](docs/HYPOTHESIS_VERIFICATION.md)
+| 방법 | 바꾼 조건 | K64 (%) | K128 (%) |
+| --- | --- | ---: | ---: |
+| ERank-Mean | 특징의 다양성 | 94.732 | 96.144 |
+| AttEntropy-Mean | Attention 분포의 엔트로피 | 94.666 | 96.325 |
+| Laplacian Default | 픽셀 변화량을 개발셋 평균으로 정규화 | 93.078 | 96.089 |
+| Laplacian Tuned | α와 임계값 상한을 함께 높임 | 92.668 | **97.428** |
+| Laplacian-Trimmed | 기본 임계값 설정에서 정규화 평균 계산 시 상위 10% 제외 | 94.121 | 96.458 |
+| **Laplacian-Trimmed + 상한 1.05** | 정규화 후 복잡도 계수도 제한 | **94.823** | 97.112 |
 
-## 2. 연구 배경 (Research Motivation)
+**상위 10%를 평균 계산에서만 제외하자 K128에서 두 기본 비교군을 앞섰다.** 계수 상한을 1.05로 두면 K64에서도 두 기본 비교군을 앞섰다. 이때의 상한은 Laplacian에만 적용했다.
 
-AgilePruner는 Attention 순위와 이미지 복잡도로 유사 패치의 제거 임계값을 조절한다. Effective Rank는 특징 공간의 스펙트럼 다양성을 측정하며, 이를 계산하려면 스펙트럼 연산이 필요하다. 원논문은 Appendix B.2, Table 11에서 Attention Entropy를 대체 복잡도 지표로 이미 비교했으며, LLaVA-1.5에서 Effective Rank 기반 방식과 유사한 평균 상대 성능을 보고했다.
+네 방법 모두에 같은 상·하한을 적용한 30개 조건에서는 결과가 달랐다. Laplacian-Trimmed가 ERank와 AttEntropy를 동시에 앞선 조건은 **K128에서 21개, K64에서 1개**였다. [동일 조건 비교](docs/NORMALIZATION_ANALYSIS.md)
 
-본 연구는 이를 TinyLLaVA 1.4B에 이식하고, 픽셀 공간에서 계산 가능한 Laplacian Variance와 복잡도 계수를 고정한 Fixed-1까지 비교 범위를 확장했다. 복잡도를 계산하는 비용뿐 아니라 복잡도에 따라 제거 임계값을 조절하는 방식이 실제 토큰 선택 및 질문 응답 성능에 미치는 영향을 검증했다. [AgilePruner, ICLR 2026 — Appendix B.2](https://openreview.net/forum?id=2NLkhPex1M)
+### 1.2 이미지마다 복잡도를 계산하는 것이 유리했나?
 
-## 3. 실험 설계 (Experimental Setup)
+복잡도 계수의 상·하한을 풀고, 모든 방법에 같은 α 후보 25개를 허용했다. 아래는 본평가에서 예산별로 가장 높았던 점수다.
+
+| 방법 | K64 α | K64 (%) | K128 α | K128 (%) |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed (C=1) | 0.0080 | 94.748 | 0.0050 | **97.646** |
+| ERank | 0.0080 | 94.781 | 0.0035 | 97.470 |
+| AttEntropy | 0.0075 | **94.846** | 0.0050 | 97.278 |
+| Laplacian | 0.0115 | 94.569 | 0.0095 | 97.315 |
+| Laplacian-Trimmed | 0.0085 | 94.569 | 0.0070 | 97.214 |
+
+다섯 방법 모두 **K64에서 선택된 α가 K128보다 컸다.** 다만 α를 고르는 이미지와 평가하는 이미지를 나누자 방법별 순위가 달라졌다. 아래 결과는 같은 표본을 반복 사용한 탐색 결과다. 동일 상·하한 비교와 α 비교에서 다중 비교 보정 후 성능 우위는 확인되지 않았다.
+
+## 2. 연구 배경
+
+[AgilePruner 논문](https://openreview.net/forum?id=2NLkhPex1M)은 이미지 복잡도에 따라 유사한 토큰을 제거하는 기준을 조절한다. 원논문의 Appendix B.2, Table 11에서는 특징의 스펙트럼을 계산하는 Effective Rank와 이미 계산한 Attention을 이용하는 Attention Entropy를 비교했다.
+
+여기서는 **모델 입력 이미지에서 바로 계산할 수 있는 Laplacian Variance**를 세 번째 지표로 추가했다. 복잡도 측정 비용, 최종 토큰 구성, 질문 응답 성능을 따로 확인했다.
+
+## 3. 실험 설계
 
 | 항목 | 설정 |
 | --- | --- |
-| 모델 | TinyLLaVA 1.4B |
-| 시각 토큰 | Full 576개, K64·K128 |
-| 본평가 | 679장·1,074문항: POPE 방식 79장·474문항, GQA 300장·300문항, TextVQA 300장·300문항 |
-| 개발셋 | 110장·160문항 |
-| 통계 | 이미지 단위 paired cluster bootstrap 10,000회, 가설군별 다중 비교 보정 |
+| 모델 및 입력 | TinyLLaVA 1.4B · FP16 · 336×336 · 시각 토큰 576개 |
+| 개발셋 | 110장 · 160문항. 정규화 기준 계산과 초기 설정 탐색에 사용 |
+| 본평가 | 679장 · 1,074문항. POPE 방식 474문항, GQA 300문항, TextVQA 300문항 |
+| 평균 상대 성능 | POPE 방식 F1, GQA 정확도, TextVQA 정확도를 각각 Full 점수로 나눈 뒤 동일 가중 평균 × 100 |
+| 기본 설정 | α = 0.01, 임계값 상한 = 0.25 |
 
-같은 Attention 내림차순과 cosine distance를 사용하면서 복잡도 계수만 변경한다. 토큰의 최초 Attention 순위를 $r_t$라 하면 임계값은 다음과 같다.
+CLS Attention이 높은 패치부터 선택한다. 현재 선택한 패치의 **최초 Attention 순위**를 $r$이라 하면 제거 임계값은 다음과 같다.
 
 $$
-\tau_t=\min(\tau_{\max},\alpha r_t C),\qquad r_t\in\{1,\ldots,576\}.
+\tau_r=\min(\alpha\, C_{\mathrm{image}}\,r,\ \tau_{\max}),\qquad r=1,\ldots,576.
 $$
 
-높은 Attention의 살아 있는 후보를 선택한 뒤 해당 후보와의 거리가 임계값보다 작은 후보를 제거한다. 후보가 부족하면 최초 Attention 순위에서 아직 선택되지 않은 토큰으로 보충한다(Backfill). 기존 CUDA 동점 순서와 원래 패치 위치를 유지했다.
+선택한 패치와의 cosine distance가 임계값보다 작은 후보를 제거한다. 임계값이 클수록 더 많은 후보가 제거될 수 있다. K개를 고르기 전에 후보가 소진되면 아직 선택하지 않은 패치를 원래 Attention 순으로 채운다. 이를 **Backfill**이라 부른다.
 
-| 방법 | 복잡도 측정 기준 | 복잡도 계수 ($C$) |
-| --- | --- | --- |
-| ERank-Mean | 시각 토큰의 특징 다양성 | $E/\mu_E$ |
-| AttEntropy-Mean | Attention 분포의 엔트로피 | $H/\mu_H$ |
-| Laplacian | 이미지의 Laplacian 분산 | $L/\mu_L$ |
-| Fixed-1 | 복잡도 측정 없음 | $1$ |
+**복잡도 계수 $C$의 상한**은 이미지별로 임계값이 얼마나 빨리 커질지 제한한다. **임계값 자체의 상한 $\tau_{\max}$**은 최종 제거 기준을 제한한다. Fixed에서도 순위 $r$에 따라 임계값이 변한다. [방법과 평가 세부 사항](docs/METHODOLOGY.md)
 
-Mean Normalization에서 $\mu_E$, $\mu_H$, $\mu_L$은 각 복잡도 지표의 고정된 개발셋 평균이다. Fixed-1은 복잡도 계수만 고정하며, 임계값은 Attention 순위에 따라 변한다. 공식 구현의 Effective Rank 기준값 90 대신 개발셋 평균을 사용하는 공통 비교 조건이며, 원논문 전체 재현은 아니다. 기존 보조 정규화 실험의 집계는 원본 기록으로 보존했다.
+<a id="part-i"></a>
 
-POPE 방식 본평가는 COCO val2014 주석으로 별도 구성한 객체 존재 질문이며 공식 전체 POPE 데이터셋을 사용한 점수가 아니다. 사람의 최종 라벨 검토는 완료되지 않았다. 공식 논문의 모델·평가 범위와 다르다. [정규화 수식·평가 표본·계측 조건](docs/METHODOLOGY.md)
+## Part I. 이미지 복잡도 지표의 대체 및 개선
 
-## 4. 이미지 복잡도 분석 (Complexity Analysis)
+### 4. 단순 교체와 임계값 튜닝
 
-Laplacian이 Effective Rank와 다른 토큰 선택 결과를 보이는 이유를 알아보기 위해, **이미지 복잡도 순위가 얼마나 비슷한지**와 **정규화한 계수의 분포가 어떻게 다른지**를 살펴봤다.
+**단순 교체에서 가장 크게 떨어진 곳은 K64의 TextVQA였다.** ERank에서 Laplacian으로 바꾸자 POPE 방식 F1은 73.19로 같았지만 GQA는 60.00 → 59.33, TextVQA는 42.37 → 40.63으로 낮아졌다.
 
-### 4.1 복잡도 지표 간 상관관계
+K64에서 복잡도 계산은 7.84 → 1.62 ms로 빨라졌다. 그러나 전체 추론 시간은 1,350.84 → 1,354.07 ms였다. Attention Entropy의 계산 시간은 0.16 ms였다. [30장 지연 측정](docs/EXPERIMENT_RESULTS.md#latency)
 
-본평가 679장에서 세 지표의 Pearson 상관계수를 비교했다.
+**Laplacian에 맞게 임계값을 조절하면 어떨까?** 개발셋에서 처음 42개 조합을 비교하고 23개를 추가했다. 두 예산 평균이 가장 높은 설정은 α=0.04, 임계값 상한 0.50이었다. 이를 본평가에 적용하자 Default 대비 K64는 **−0.41%p**, K128은 **+1.34%p**였다.
 
-| 지표 | Effective Rank | Attention Entropy | Laplacian Variance |
+| Laplacian 설정 | K64 Backfill 발생 이미지 | K64 평균 보충 수 | K128 Backfill 발생 이미지 | K128 평균 보충 수 |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 0.74% | 0.03개 | 47.42% | 10.90개 |
+| Tuned | 93.96% | 25.74개 | 99.26% | 88.45개 |
+
+Tuned에서는 K64에서 K128로 늘어난 토큰의 **97.97%**를 Attention 순으로 보충했다. 임계값을 높이면 유사한 패치를 더 많이 제거하지만, 후보가 소진되면 앞서 제거한 패치도 다시 들어올 수 있다. 이 현상만으로 두 예산의 점수 차이를 설명할 수는 없다.
+
+[초기 성능과 신뢰구간](docs/EXPERIMENT_RESULTS.md) · [개발셋 탐색](docs/EXPERIMENT_RESULTS.md#development-grid) · [Greedy와 Backfill 구성](figures/greedy-and-backfill-primary.png)
+
+### 5. 이미지 분포를 보고 정규화를 다시 설계하다
+
+#### 5.1 같은 이미지가 다르게 평가되는 이유
+
+![Laplacian과 Effective Rank가 다르게 평가할 수 있는 선명한 반복 무늬와 흐린 거리 풍경](figures/complexity-disagreement-example.jpg)
+
+왼쪽처럼 경계가 선명한 반복 무늬는 Laplacian이 높아도 특징의 다양성이 낮을 수 있다. 오른쪽처럼 여러 객체가 있어도 초점이 흐리거나 대비가 낮으면 Laplacian은 작을 수 있다. 그림은 설명용으로 생성한 예시다.
+
+실제 본평가에서 Laplacian이 상위 25%이면서 Effective Rank가 하위 25%인 이미지는 **18장**, 반대는 **16장**이었다. [지표별 상관과 분포 분석](docs/RESEARCH_REPORT_KO.md#complexity-findings)
+
+#### 5.2 큰 계수만 자르면 충분할까?
+
+![복잡도 계수의 누적 분포. 주황색 Laplacian의 분포가 가장 넓다](figures/complexity-ecdf.png)
+
+가로축은 개발셋 평균으로 나눈 계수, 세로축은 그 값 이하인 이미지 비율이다. ERank와 AttEntropy는 1 근처에서 급격히 올라가고, Laplacian은 넓게 퍼져 있다.
+
+개발셋 상위 11장이 Laplacian 전체 합의 **32.93%**를 차지했다. 큰 값 몇 개가 평균을 끌어올리면서 그 평균으로 나눈 나머지 이미지의 계수가 작아졌다. 본평가 679장 중 473장에서 Laplacian 계수가 ERank보다 작았다.
+
+먼저 큰 계수에 1.5, 2.0, 3.0의 상한을 씌웠다. Backfill은 일부 줄었지만 Tuned의 K64 하락은 해소되지 않았다. **이미 작아진 계수는 상한을 씌워도 그대로다.** 다음 실험에서는 평균을 계산하는 단계부터 바꿨다.
+
+#### 5.3 개발셋의 큰 값만 평균 계산에서 빼면?
+
+| 평균 계산에서 제외한 상위 비율 | 제외한 개발 이미지 | K64 (%) | K128 (%) |
 | --- | ---: | ---: | ---: |
-| Effective Rank | 1.000 | 0.622 | 0.284 |
-| Attention Entropy | 0.622 | 1.000 | 0.132 |
-| Laplacian Variance | 0.284 | 0.132 | 1.000 |
+| 0% | 0장 | 93.078 | 96.089 |
+| 5% | 6장 | 93.967 | 96.178 |
+| **10%** | **11장** | **94.121** | **96.458** |
+| 15% | 17장 | 93.927 | 95.463 |
 
-Effective Rank와 Attention Entropy의 상관계수는 0.622인 반면, Laplacian과 두 지표의 상관계수는 각각 0.284와 0.132로 더 낮았다. 이는 픽셀의 밝기 변화량을 측정하는 Laplacian이 토큰 특징의 다양성 및 Attention 분포와 다른 정보를 담을 수 있음을 보여준다. 상관계수만으로 어떤 지표가 의미적 복잡도를 더 정확히 측정하는지 판단할 수는 없다.
+평가 이미지는 모두 유지했고 계수 상·하한은 적용하지 않았다. 10%를 제외하자 개발셋 계수의 중앙값은 **0.695 → 0.933**으로 이동했다. 15%에서는 중앙값이 1.015에 더 가까워졌지만 K128 점수는 떨어졌다. 이후 상위 10% 제외 방식을 **Laplacian-Trimmed**로 표기한다.
 
-[원본 상관계수 및 Spearman 상관](results/complexity-correlations.csv)
+### 6. 같은 계수 범위에서 비교해도 유리할까?
 
-### 4.2 동일한 이미지에 대한 복잡도 순위 차이
+Laplacian의 제외율과 상·하한을 조합해 중복을 뺀 192개 설정을 살펴봤다. 아래 그림은 그중 10% 제외 조건의 일부다. **K64는 아래쪽의 높은 하한에서, K128은 왼쪽 위의 낮은 하한과 낮은 상한에서** 높은 점수가 모였다.
 
-본평가 679장의 복잡도 순위를 비교했을 때, 두 지표에서 상반된 순위를 받은 이미지가 있었다.
+![상위 10% 제외 후 K64와 K128의 30개 하한·상한별 상대 성능](figures/trimmed-bounds.png)
 
-| 복잡도 순위 | 이미지 수 |
-| --- | ---: |
-| Laplacian 상위 25% · Effective Rank 하위 25% | 18장 |
-| Laplacian 하위 25% · Effective Rank 상위 25% | 16장 |
+Laplacian에만 유리한 설정을 찾았을 가능성을 점검하기 위해 네 방법에 같은 30개 범위를 적용했다.
 
-**가능한 원인**
+| 방법 | K64 30개 평균 (%) | K128 30개 평균 (%) | K64 단독 1위 | K128 단독 1위 |
+| --- | ---: | ---: | ---: | ---: |
+| ERank-Mean | **94.995** | 96.125 | **28** | 3 |
+| AttEntropy-Mean | 94.666 | 96.268 | 0 | 6 |
+| Laplacian-Mean | 94.041 | 96.394 | 0 | 6 |
+| Laplacian-Trimmed | 94.532 | **96.533** | 1 | **15** |
 
-![Laplacian이 높게 또는 낮게 측정될 수 있는 이미지 예시: 왼쪽은 선명한 반복 무늬, 오른쪽은 흐릿한 거리 풍경](figures/complexity-disagreement-example.jpg)
+K128에서 Trimmed가 두 기존 지표를 앞선 21개 중 15개에서는 Laplacian-Mean까지 앞섰다. 두 예산에서 모두 기존 지표를 앞선 유일한 범위는 **0.90~1.00**이었다. 이 범위에서 Fixed-1과 선택한 패치의 평균 Jaccard 유사도는 K64 **0.954**, K128 **0.978**이었다.
 
-- **Laplacian이 높게 측정될 수 있는 이미지 (왼쪽):** 반복적인 무늬와 높은 선명도로 픽셀 변화량은 크지만, 의미적 다양성은 낮을 수 있음.
-- **Laplacian이 낮게 측정될 수 있는 이미지 (오른쪽):** 여러 객체와 정보를 포함하지만 초점이 흐리거나 대비가 낮아 픽셀 변화량은 작을 수 있음.
+**거의 같은 토큰을 고른다면 이미지별 복잡도를 계산할 필요가 있을까?** [정규화 실험과 30개 조건 상세](docs/NORMALIZATION_ANALYSIS.md)
 
-두 예시는 AI로 생성한 설명용 이미지다. 실제 벤치마크 이미지나 모델로 복잡도를 측정한 결과가 아니며, 순위 차이의 직접적인 원인으로 검증된 것은 아니다.
+<a id="part-ii"></a>
 
-### 4.3 평균 정규화 이후 복잡도 분포 (ECDF)
+## Part II. 이미지 적응형 임계값의 필요성 검증
 
-![개발셋과 본평가에서 복잡도 계수의 누적 분포](figures/complexity-ecdf.png)
+### 7. 계수를 고정하거나 이미지끼리 섞어 보기
 
-가로축은 복잡도 계수(점선 1은 개발셋 평균), 세로축은 누적 이미지 비율이다.
+- **Fixed**는 모든 이미지에 같은 계수를 준다. 복잡도 계산을 생략해도 어느 정도 성능이 나오는지 확인한다.
+- **Shuffled**는 계수의 분포를 유지한 채 이미지 사이에서 값을 섞는다. 각 이미지에 자기 계수를 연결하는 일이 얼마나 중요한지 확인한다.
 
-Laplacian은 일부 이미지에서 값이 매우 크기 때문에 평균으로 나누면 많은 이미지의 복잡도 계수가 상대적으로 작아질 수 있다. 실제로 본평가 **473/679장(69.66%)**에서 Laplacian 계수가 Effective Rank 계수보다 낮았다.
+상한 1.05를 적용한 Laplacian-Trimmed는 30회 섞은 평균보다 K64에서 **+0.889%p**, K128에서 **+0.686%p** 높았다. 두 차이의 동시 95% 신뢰구간은 모두 0을 포함했다.
 
-**낮은 복잡도 계수 → 낮은 Threshold → 유사 토큰 제거 완화 → Attention 중심의 토큰 선택 가능성 증가**
+한편 Fixed의 최고점은 K64에서 C=0.80, K128에서 C=0.50이었다. 그런데 α=0.01에서 C=0.50을 고정하는 것은 C=1에서 α=0.005를 쓰는 것과 같다. **Fixed의 계수를 탐색했다면 이미지별 방식에도 같은 α 탐색 기회를 줘야 한다.** [Fixed와 Shuffled 비교](docs/FIXED_AND_SHUFFLED.md)
 
-실제 K64 Default 선택 결과도 이러한 해석과 일치했다.
+### 8. 다섯 방법의 α를 같은 범위에서 탐색하다
 
-| 선택 지표 | ERank-Mean | Laplacian Default |
-| --- | ---: | ---: |
-| 평균 Threshold | 0.214 | 0.175 |
-| Attention Top-K와의 Jaccard 유사도 | 0.383 | 0.502 |
+![다섯 방법의 α별 평균 상대 성능. 각 패널의 큰 점은 방법별 최고점](figures/matched-alpha.png)
 
-즉, Laplacian은 유사 토큰을 덜 적극적으로 제거할 수 있으며, 실제 선택 결과도 Attention Top-K에 더 가까웠다. 다만 정확도 차이의 직접적인 원인인지는 검증되지 않았다.
+임계값 상한을 0.25로 고정하고 계수 제한을 풀었다. 다섯 방법 모두 K64의 최고점이 K128보다 큰 α에서 나타났다. 다만 같은 α에서 Fixed를 앞선 횟수는 방법과 예산에 따라 달랐다.
 
-[분포 통계](results/complexity-distribution.csv) · [선택 결과](results/matched-threshold-summary.csv) · [상세 분석](docs/RESEARCH_REPORT_KO.md#complexity-findings)
+계수 제한이 없으면 Trimmed는 모든 Laplacian 계수를 약 **1.342배**로 키운다. 이미지 순위는 그대로다. 따라서 정규화로 얻은 성능 변화에는 **α를 키운 효과**도 들어 있다. [25개 α의 점수와 비교](docs/MATCHED_ALPHA_SWEEP.md)
 
-## 5. Adaptive Threshold와 Backfill 분석
+### 9. α가 커질수록 다양한 토큰이 남을까?
 
-### 5.1 고정 복잡도와 임계값 상한
+K128에서는 다섯 방법 모두 선택한 토큰의 Effective Rank가 중간 α에서 정점을 찍고 감소했다. 같은 이미지에서 α를 한 단계 높였을 때 Backfill이 늘어난 경우 중 **63.0~67.9%**에서 Effective Rank가 낮아졌다.
 
-Default는 α=0.01, τ_max=0.25다. $C=1$인 예에서 최초 Attention 순위 25부터 임계값이 상한에 도달한다. High(α=0.04, τ_max=0.50)에서는 순위 13부터 상한에 도달한다.
+Greedy 결과를 고정하고 보충 규칙만 바꾸자 K128에서 다양성 기준 보충은 Attention 보충보다 Effective Rank가 높았지만 Attention 보존율은 낮았다. 대체 규칙은 CPU로 토큰 구성만 비교했다. [보충 규칙별 수치와 한계](docs/BACKFILL_ANALYSIS.md)
 
-본평가에서 Default의 Greedy 선택 단계 중 상한에 도달한 비율을 이미지별로 계산 후 평균하면 다음과 같다.
+### 10. 이미지와 토큰 예산 중 무엇에 맞춰 조절할까?
 
-| 방법 | K64 | K128 |
-| --- | ---: | ---: |
-| ERank-Mean | 71.83% | 82.97% |
-| AttEntropy-Mean | 72.35% | 83.50% |
-| Fixed-1 | 72.91% | 83.93% |
-| Laplacian Default | 49.72% | 68.80% |
+같은 표본에서 α를 고르고 채점하면 후보가 많은 방법에 유리하다. 그래서 이미지 단위로 5개 그룹을 만들고, 4개에서 α를 고른 뒤 남은 그룹을 평가했다. 표는 두 예산 평균이며, 이미지별 지표가 여러 개인 행은 각 열에서 가장 높은 지표를 함께 표시했다.
 
-ERank-Mean과 AttEntropy-Mean의 Fixed-1 대비 평균 상대 성능 차이는 K64/K128에서 각각 +0.20/+0.41%p 및 +0.14/+0.60%p였고, 네 보정 신뢰구간은 모두 0을 포함했다. 많은 Greedy 단계에서 공통 상한 0.25가 적용되어 복잡도 계수의 직접 영향이 제한되었을 가능성이 있다. 초기 선택 및 제거 경로의 차이는 이후에도 영향을 줄 수 있으므로 이 관찰만으로 성능 차이의 원인을 확정할 수 없다. [상한 도달 비율 원본 CSV](results/matched-threshold-summary.csv) · [Fixed-1 통계 대비](docs/EXPERIMENT_RESULTS.md#paired-effects)
+| 이미지별 C | 예산별 α | 본평가 사후 최고 (%) | 5-Fold 교차검증 (%) |
+| --- | --- | ---: | ---: |
+| 고정 | 공통 | Fixed 95.778 | Fixed 95.338 |
+| 사용 | 공통 | AttEntropy 95.752 | ERank 95.245 |
+| 고정 | 별도 | **Fixed 96.197** | Fixed 95.038 |
+| 사용 | 별도 | ERank 96.125 | **Laplacian 95.475** |
 
-### 5.2 하이퍼파라미터 탐색
+사후 최고는 예산별 Fixed였지만 교차검증에서는 **일반 Laplacian과 예산별 α** 조합이 가장 높았다. 공통 Fixed와의 차이는 약 0.14%p였다. 교차검증에서 α 선택을 분리했어도 같은 표본에서 연구 방향과 지표를 여러 번 비교했다. [전체 10개 방식과 신뢰구간](docs/CROSS_VALIDATION.md)
 
-개발셋에서 42개 조합을 평가한 뒤 23개를 추가해 총 65개를 비교했다. 두 예산의 공동 최고 설정은 **α=0.04, τ_max=0.50**으로 유지됐다. 개발셋 Joint는 104.80%였으나 본평가에서는 Default 대비 K64 −0.41%p, K128 +1.34%p였다. 작은 개발셋의 반복 사용에 따른 선택 편향과 과적합 가능성이 있다. [개발셋 Heatmap](figures/development-joint-heatmap.png) · [전체 탐색 및 보정 구간](docs/EXPERIMENT_RESULTS.md#development-grid)
+## 11. 결론과 한계
 
-### 5.3 높은 임계값에서 나타나는 Backfill
+- **Laplacian 대체**에서 정규화와 계수 범위가 중요했다. 같은 상·하한에서 K128은 Trimmed, K64는 ERank가 평균적으로 높았다.
+- **예산별 α 선택**에서 다섯 방법의 최고점이 같은 방향으로 이동했다. 교차검증에서는 예산별 조절이 항상 유리하지 않았다.
+- **해석 범위**는 TinyLLaVA 한 모델과 반복 사용한 부분집합에 한정된다. 후속 정책 비교 126개의 동시 95% 신뢰구간은 모두 0을 포함했다. 방법 간 우월성이나 동등성을 확정할 수 없다.
 
-같은 High 설정(α=0.04, τ_max=0.50)을 네 복잡도 방식에 적용해 토큰 선택 경로를 비교했다.
+POPE 방식 문항은 COCO val2014 주석으로 구성한 자체 객체 존재 질문이다. 공식 전체 POPE 결과와 직접 비교하기 어렵고, 사람의 최종 라벨 검토는 완료되지 않았다.
 
-| 복잡도 | K64 평균 Backfill | K128 평균 Backfill | K128 Attention Top-K와 Jaccard |
-| --- | ---: | ---: | ---: |
-| ERank-Mean | 31.04 | 94.70 | 0.862 |
-| AttEntropy-Mean | 31.12 | 94.77 | 0.861 |
-| Fixed-1 | 31.10 | 94.74 | 0.861 |
-| Laplacian Tuned | 25.74 | 88.45 | 0.858 |
+## 12. 재현 방법과 참고 자료
 
-![방법별 K64 및 K128 Greedy 토큰과 Backfill 토큰의 평균 구성](figures/greedy-and-backfill-primary.png)
+[공개 집계 검증](docs/REPRODUCE.md) · [결과 파일 안내](results/README.md) · [초기 실험의 가설과 반례](docs/HYPOTHESIS_VERIFICATION.md) · [초기 보고서](docs/RESEARCH_REPORT_KO.md) · [개편 전 저장소](https://github.com/dongeunk/VLM-Pruning-AgilePruner-Laplacian/tree/a728fdfe93eadef784b8923d2199b42f5b7b81a0)
 
-Laplacian Tuned의 Backfill은 K64 예산의 40.22%, K128의 69.10%였다. K64에서 K128로 늘린 추가 43,456개 중 **42,575개(97.97%)**가 Attention Backfill이었다. Default 대비 High에서 네 지표 모두 Attention Top-K와의 Jaccard가 증가했다. 이는 높은 제거 임계값 설정이 후보 소진과 결합할 때 이미 제거했던 고Attention 패치를 다시 선택하는 현상이 여러 지표에서 나타난다는 관찰이다.
+공개 집계로 주요 표와 그래프를 확인할 수 있다. 이미지별 캐시, 문항별 응답, 전체 GPU 추론 환경은 공개 범위에서 제외했다.
 
-같은 Tuned 설정의 성능은 92.67%→97.43%로 증가했지만, 다른 보충 규칙과 같은 Greedy prefix에서 정확도를 비교하지 않아 Attention Backfill 자체의 독립적인 정확도 효과는 확인하지 못했다. Laplacian 이외 세 High 비교군은 선택 과정만 평가했고, 전체 정확도는 산출하지 않았다. α와 상한을 동시에 바꾸었으므로 개별 효과도 분리되지 않는다. [추가 토큰 경로·예산 상호작용](docs/RESEARCH_REPORT_KO.md#backfill-findings) · [동일 High 비교](figures/matched-threshold-backfill.png)
-
-## 6. 성능 및 추론 효율 (Performance & Efficiency)
-
-### 성능 해석
-
-- Tuned의 ERank-Mean 대비 K64 −2.06%p [보정 CI −5.68, +1.45], K128 +1.28%p [−1.89, +4.46], Joint −0.39%p [−3.04, +2.08]였다. 모든 구간은 0을 포함한다. 차이의 방향이 불확실하며, 동등성이나 비열등성이 입증된 것은 아니다.
-- **POPE F1:** Tuned는 ERank-Mean보다 거짓 양성이 두 예산 모두 18건 적었다. 거짓 음성은 늘었고 F1 차이의 구간은 0을 포함했다. K128의 Default 대비 F1 차이는 +2.72%p [보정 CI +0.58, +5.02]였다. 객체 존재 질문에 한한 관찰이다.
-- **GQA / TextVQA:** Default Laplacian의 K64 상대 하락에 TextVQA가 가장 크게 기여했다. Tuned K64는 ERank-Mean보다 선택 Effective Rank와 공간 점유율이 낮았으나 평균 쌍별 거리는 더 컸다. 선택 지표가 정확도 차이를 일으켰는지는 미확인이다.
-
-[벤치마크별 점수·보정 신뢰구간·오류 유형](docs/EXPERIMENT_RESULTS.md)
-
-### 복잡도 계산 비용과 종단 간 추론
-
-| K64 방법 | 복잡도 계산 (ms) | E2E (ms) |
-| --- | ---: | ---: |
-| ERank-Mean | 7.84 | 1,350.84 |
-| AttEntropy-Mean | 0.16 | 1,343.26 |
-| Fixed-1 | 0.00 | 1,343.22 |
-| Laplacian Default | 1.62 | 1,354.07 |
-| Laplacian Tuned | 1.68 | 1,340.07 |
-
-Default Laplacian은 ERank-Mean의 복잡도 계산 시간보다 약 79.3% 낮았지만, 절감한 6.22ms는 해당 ERank-Mean E2E 평균의 약 0.46%였다. 이미 계산한 Attention을 이용한 Entropy는 0.16ms로 더 저렴했다. Default의 복잡도 계산 절감은 E2E 절감으로 이어지지 않았다. 대표 30장·조건별 60회 독립 측정의 기술 비교이며 생성 길이와 실행 세션의 영향이 있다. 캐시와 재사용을 포함한 정확도 원장 처리 시간과는 구분한다. [K128 및 지연 계측 상세](docs/EXPERIMENT_RESULTS.md#latency)
-
-![가지치기 시간과 종단 간 추론 시간 비교](figures/latency.png)
-
-## 7. 결론 및 한계 (Conclusion & Limitations)
-
-이번 TinyLLaVA 부분집합에서 Laplacian Variance로 기존 복잡도 지표를 대체할 명확한 정확도 또는 종단 간 추론 이점을 확인하지 못했다. 대신 복잡도 지표 간 차이, 고정 복잡도 비교, 임계값 상한 및 후보 소진과 Attention Backfill의 관계를 분석했다.
-
-단일 모델·고정 평가 부분집합, 작은 개발셋과 반복 사용, Laplacian 위주의 비대칭 탐색, 주석 기반 POPE 표본, 소수 이미지의 효율 계측이 해석 범위를 제한한다. 본 연구는 Backfill 규칙을 변경하지 않고 종료했으며, 보충 방식의 독립적 효과나 순수 Attention Top-K의 본평가 비교는 후속 연구로 남아 있다. Fixed-1은 복잡도만 고정한 조건이지 순위와 무관한 고정 임계값 비교가 아니다.
-
-[전체 연구 보고서](docs/RESEARCH_REPORT_KO.md) · [가설별 근거와 반대 증거](docs/HYPOTHESIS_VERIFICATION.md)
-
-## 8. 재현 방법과 참고 자료 (Reproducibility & References)
-
-공개 자료로 집계 파일 무결성을 확인하고 성능 요약 및 개념 그림을 다시 그릴 수 있다. 합성 fixture로 선택·채점·Bootstrap 핵심 로직을 확인할 수 있으며, 기존 토큰 선택과 응답 평가를 다시 계산하려면 별도 확보한 캐시와 문항별 응답이 필요하다. 새 GPU 환경에서 전체 성능을 재현하는 코드와 데이터는 공개 범위에 포함되지 않는다.
-
-[환경 설정 및 검증 명령](docs/REPRODUCE.md) · [공개 결과 파일 안내](results/README.md) · [원본 집계와 그림 SHA-256](results/ARCHIVED_SHA256.json)
 
 - [AgilePruner — ICLR 2026 논문](https://openreview.net/forum?id=2NLkhPex1M) · [비교에 사용한 공식 구현](https://github.com/cvsp-lab/AgilePruner/tree/6829283ded10bdec58361512a32676c71bbd17d3)
 - [TinyLLaVA 모델 체크포인트](https://huggingface.co/bczhou/tiny-llava-v1-hf/tree/70f28eb22f0265a8a41858f6aebc1928cedd53eb)

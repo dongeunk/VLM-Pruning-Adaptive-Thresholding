@@ -1,4 +1,6 @@
-# AgilePruner 이미지 복잡도 지표 비교 — 공개 연구 보고서
+# 초기 연구 보고서 · 복잡도 지표 대체와 임계값 튜닝
+
+> 이 문서는 초기 실험 당시의 결과와 판단을 보존한다. 이후 확인한 내용은 [연구 요약](RESEARCH_SUMMARY_KO.md), [정규화 비교](NORMALIZATION_ANALYSIS.md), [Fixed와 Shuffled](FIXED_AND_SHUFFLED.md), [α 탐색](MATCHED_ALPHA_SWEEP.md), [Backfill 분석](BACKFILL_ANALYSIS.md), [교차검증](CROSS_VALIDATION.md)에서 이어진다.
 
 ## 연구 목적과 실험 순서
 

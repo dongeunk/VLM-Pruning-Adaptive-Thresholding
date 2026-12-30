@@ -1,0 +1,7 @@
+k,strategy,selected_erank,attention_percent,mean_pairwise_distance
+64,Attention,19.615,62.61,0.722
+64,Diversity,25.552,43.55,0.699
+64,Random,24.924,43.78,0.708
+128,Attention,48.814,74.39,0.712
+128,Diversity,58.155,55.25,0.685
+128,Random,54.254,56.07,0.700

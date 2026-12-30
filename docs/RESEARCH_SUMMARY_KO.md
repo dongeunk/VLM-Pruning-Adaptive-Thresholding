@@ -1,27 +1,28 @@
-# AgilePruner 복잡도 지표 교체 — 연구 요약
+# 연구 요약 · 이미지 복잡도에서 토큰 예산까지
 
-## 연구 목적과 가설
+[README](../README.md) · [초기 연구 보고서](RESEARCH_REPORT_KO.md) · [공개 결과](../results/README.md)
 
-이미지의 Effective Rank를 계산하는 비용을 줄이기 위해, 픽셀 기반 Laplacian Variance가 AgilePruner의 복잡도 입력을 대체할 수 있는지 평가했다. 원논문 Appendix B.2에서 이미 비교한 Attention Entropy를 TinyLLaVA에 이식하고, Fixed Complexity와 픽셀 기반 Laplacian Variance를 비교군으로 확장했다. [원논문](https://openreview.net/forum?id=2NLkhPex1M) 핵심 가설은 계산 절감이 종단 간 효율에 반영되며 정확도가 유지되는지와, 지표가 바뀌면 적응형 임계값이 실제로 어떤 토큰을 보존하는지였다.
+TinyLLaVA 1.4B에서 576개 시각 토큰을 64개 또는 128개로 줄였다. 같은 679장, 1,074문항으로 POPE 방식 F1, GQA 및 TextVQA 정확도를 비교했다. 아래 점수는 각 벤치마크의 Full 대비 비율을 동일 가중 평균한 값이다.
 
-## 핵심 성능표
+## 1. Laplacian 대체에서 얻은 결과
 
-| 방법 | K64 (%) | K128 (%) | Joint (%) |
-| --- | ---: | ---: | ---: |
-| ERank-Mean | 94.73 | 96.14 | 95.44 |
-| AttEntropy-Mean | 94.67 | 96.32 | 95.50 |
-| Fixed-1 | 94.53 | 95.73 | 95.13 |
-| Laplacian Default | 93.08 | 96.09 | 94.58 |
-| Laplacian Tuned | 92.67 | 97.43 | 95.05 |
+픽셀에서 계산하는 Laplacian Variance는 K64에서 Effective Rank보다 복잡도 계산을 6.22 ms 줄였다. 전체 추론 시간의 일관된 단축은 관찰되지 않았다. 단순 교체에서는 특히 TextVQA 성능이 낮아졌다.
 
-표는 TinyLLaVA 본평가 부분집합의 Full 대비 평균 상대 성능이다. Joint는 반올림 전 두 예산 점수의 동일 가중 평균이다. 주 비교는 개발셋 평균으로 정규화한 조건으로, 원논문 전체 재현은 아니다. Mean Default의 네 주요 대비에서 낮은 점추정치를 관찰했지만 보정 구간 모두 0을 포함했다. [전체 표 및 원본 신뢰구간](EXPERIMENT_RESULTS.md)
+| Laplacian 실험 | K64 (%) | K128 (%) | 다음 판단의 근거 |
+| --- | ---: | ---: | --- |
+| 개발셋 평균 정규화 | 93.078 | 96.089 | 기본 ERank와 AttEntropy보다 두 점수가 낮았다. |
+| α와 임계값 상한을 높임 | 92.668 | 97.428 | K128에서 평균 88.45개를 보충했다. K64는 오히려 떨어졌다. |
+| 기본 설정에서 상위 10%를 분모 계산에서 제외 | 94.121 | 96.458 | 큰 값이 작은 계수에 미치는 영향까지 줄였다. |
+| 추가로 C를 최대 1.05로 제한 | 94.823 | 97.112 | 두 예산에서 두 기본 비교군을 앞서 동일 범위 비교로 확장했다. |
 
-## 관찰과 결론
+[같은 상·하한 30개](NORMALIZATION_ANALYSIS.md)를 네 방법에 적용했다. Trimmed가 ERank와 AttEntropy를 함께 앞선 경우는 K128에서 21개, K64에서 1개였다. 두 예산 모두에서 앞선 0.90~1.00은 Fixed-1과 패치 선택이 매우 비슷했다.
 
-- **측정 대상.** 픽셀 Laplacian은 특징 공간이나 Attention 구조와 달랐다. 개발셋 상위 11장의 Laplacian 값이 합의 32.93%였다. 본평가 473/679장에서 Mean Laplacian 계수가 Mean ERank보다 낮았다. Pearson 상관은 ERank–Entropy 0.622, ERank–Laplacian 0.284, Entropy–Laplacian 0.132였다. [상관계수](../results/complexity-correlations.csv)
-- **적응형 임계값.** Default K64/K128에서 ERank-Mean의 평균 상한 도달률은 71.83%/82.97%, Fixed-1은 72.91%/83.93%였다. ERank·Entropy와 Fixed-1의 정확도 차이는 불확실했으며, 상한이 복잡도 계수의 직접 영향을 제한했을 가능성이 있다. Fixed-1은 복잡도만 고정하며 순위에 따라 임계값은 변한다.
-- **선택 메커니즘.** Tuned의 K64→K128 추가 토큰 중 97.97%가 Backfill이었다. 같은 Tuned 방법의 평균 상대 성능은 92.67%→97.43%였고 ERank-Mean과의 K128 대조는 +1.28%p [−1.89, +4.46]이었다. 동일 High에서 ERank, Entropy, Fixed-1 역시 대량 Backfill을 사용했고 네 지표의 K128 Attention Top-K Jaccard는 0.858–0.862였다. 다른 보충 규칙 대비 정확도 효과와 세 High 방법의 전체 정확도는 검증하지 않았다.
-- **효율.** K64에서 ERank-Mean 7.84ms, Laplacian Default 1.62ms, Attention Entropy 0.16ms였다. Laplacian Default의 6.22ms 절감은 ERank-Mean E2E 평균의 약 0.46%였고 실제 E2E 절감으로 이어지지 않았다.
-- **범위.** 고정 부분집합과 한 TinyLLaVA 모델을 사용했다. 개발셋 110장(POPE의 경우 10개 이미지 cluster)으로 두 예산 65개 설정을 비교했으므로 선택 편향이 가능하다. 알고리즘 변경 없이 연구를 종료했으며 보충 규칙의 독립 정확도 효과와 순수 Attention Top-K 본평가 비교는 미검증이다.
+## 2. 이미지별 적응은 얼마나 기여했나?
 
-[전체 공개 보고서](RESEARCH_REPORT_KO.md) · [재현 범위](REPRODUCE.md)
+[Fixed와 Shuffled](FIXED_AND_SHUFFLED.md)를 이용해 대표값만 사용해도 되는지, 이미지와 계수의 대응을 유지할 가치가 있는지 비교했다. 상한 1.05의 Trimmed는 섞은 평균보다 두 예산 모두 높았지만 보정 구간은 0을 포함했다.
+
+고정 계수 탐색이 α 조절과 같다는 점을 반영해 [다섯 방법에 같은 α 후보 25개](MATCHED_ALPHA_SWEEP.md)를 적용했다. 모두 K64의 최고 α가 K128보다 컸다. [Backfill 분석](BACKFILL_ANALYSIS.md)에서는 후보가 소진된 뒤 어떤 규칙으로 보충하느냐에 따라 Attention 보존율과 선택 특징의 다양성이 달라졌다.
+
+[네 가지 정책 비교](CROSS_VALIDATION.md)에서 사후 최고는 예산별 Fixed 96.197%, 이미지 단위 교차검증 최고는 예산별 일반 Laplacian 95.475%였다. 교차검증의 공통 Fixed는 95.338%였다. 후속 126개 대비의 동시 95% 구간은 전부 0을 포함했다.
+
+**결론**은 정규화가 Laplacian의 경쟁력에 영향을 주며, 유리한 임계값 설정이 토큰 예산에 따라 달라질 수 있다는 것이다. 단일 모델과 반복 사용한 부분집합에서 나온 결과이므로 일관된 성능 우위나 동등성은 확인되지 않았다.

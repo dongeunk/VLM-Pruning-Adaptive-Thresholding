@@ -1,0 +1,15 @@
+{
+  "results/alpha-sweep/backfill-strategy.csv": "cc25bb5576de1d65736071a5718a7ab23a7b99d640b02344af9d8ea0ffdb0c34",
+  "results/alpha-sweep/fixed-expanded.csv": "fadcdcce3821b02611d83d9d7310bd24b2abb97c80d8057730db3da26d235620",
+  "results/alpha-sweep/performance.csv": "6007c69ca255ea9607ce8349083b335da128a1bdea3e859364793ea88ef9c42e",
+  "results/alpha-sweep/policies.csv": "0005292a728c34530c5b3ff92150e4d62c87c4d9d644eda0001580b46f6fddfd",
+  "results/alpha-sweep/selection-at-0125.csv": "35ff78cabc8addc6a9ee5f2bf79941e47ea0aabafda85dea76a27d1200aa5f70",
+  "results/normalization/development-ranking-64.csv": "b449852403256e7c37f28a462b780cf516821ef2e8668d1efd6398247462fee4",
+  "results/normalization/fixed1-comparison.csv": "34bc754fd89eefc2d5895290c4d4cc55bf6f52f5fb191d4b8a04550be5424407",
+  "results/normalization/grid120-performance-all.csv": "6803a9b05232d17b7b62ba2d43c37de502d233f8ec9976e737c95e7bf80c75db",
+  "results/normalization/initial-trim-performance.csv": "e8607086a23a25f29a273a609325b52709ec40c3d5cc33ee9aaea1277b490906",
+  "results/normalization/matched-summary.csv": "e48cefcf30306513ffd97fe00856a88fd834f0198798726251b65883483011bd",
+  "results/normalization/ranking-k128.csv": "f909bc81e30a43109d426793c4a67d23b3e63210d72e6f6e6c1f118e58c8c5de",
+  "results/normalization/ranking-k64.csv": "6efe0eacbf3f0ce9da4c9d07c9fb70222cfe0b830d2f3f940807b4ab3b60287d",
+  "results/normalization/selection-mechanism.csv": "c2009041e8d8754ef47f0de9c9e231839518e6388d1f6d393af3e78a0cc9a475"
+}

@@ -1,5 +1,16 @@
 # 재현 방법과 공개 범위
 
+## 후속 실험의 공개 집계 확인
+
+저장소 루트에서 아래 첫 명령으로 후속 CSV 해시, 192개 조합의 두 예산 대응, α별 Fixed 성능, 정책별 최고점과 Fold별 α를 점검한다. Python 표준 라이브러리만 필요하다. 두 번째 명령은 NumPy, Matplotlib과 한글 글꼴(예를 들어 Noto Sans CJK)이 설치된 환경에서 README의 그림 두 개를 새 폴더에 생성한다.
+
+```bash
+python scripts/check_followup.py
+python scripts/plot_followup.py build/followup
+```
+
+[공개 자료의 정밀도와 출처](../results/README.md)를 먼저 확인한다. 이 검사는 집계 간 일관성을 확인한다. 이미지별 추론, 순열 생성, Fold별 채점과 신뢰구간 재계산에는 별도 원장이 필요하다. 아래의 기존 명령과 설정 파일은 초기 실험용이다.
+
 ## 1. 공개 파일로 확인할 수 있는 범위
 
 필요한 런타임은 Python 3.10 이상과 [requirements.txt](../requirements.txt)의 CPU 패키지다. 저장소 루트에서 실행한다. `pip install`은 재현자의 환경 설정 명령이며, 모델 가중치나 데이터셋을 내려받지 않는다.

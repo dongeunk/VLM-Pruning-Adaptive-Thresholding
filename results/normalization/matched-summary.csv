@@ -1,0 +1,5 @@
+method,mean64,mean128,average,solo_first64,solo_first128,solo_first_average
+ERank-Mean,94.995,96.125,95.560,28,3,16
+AttEntropy-Mean,94.666,96.268,95.467,0,6,0
+Laplacian-Mean,94.041,96.394,95.217,0,6,1
+Laplacian-Trimmed,94.532,96.533,95.532,1,15,13

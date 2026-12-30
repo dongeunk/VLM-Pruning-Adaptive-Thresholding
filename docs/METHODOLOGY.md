@@ -1,5 +1,15 @@
 # 실험 방법과 계측
 
+초기 설계와 평가 기준은 아래에 보존했다. 후속 실험은 같은 모델과 본평가 표본을 사용했다. 각 단계에서 변경한 변수는 다음과 같다.
+
+| 단계 | 변경한 변수 | 비교 기준 |
+| --- | --- | --- |
+| [정규화](NORMALIZATION_ANALYSIS.md) | 개발셋 상위 제외율, C 상·하한 | 초기 상한 단독 실험 이후 α=0.01, 임계값 상한 0.25 |
+| [Fixed와 Shuffled](FIXED_AND_SHUFFLED.md) | C 고정 또는 이미지 간 순열 | 순열별 계수 분포 유지 |
+| [α 탐색](MATCHED_ALPHA_SWEEP.md) | 다섯 방법마다 같은 25개 α | 계수 제한 없음, 임계값 상한 0.25 |
+| [보충 규칙](BACKFILL_ANALYSIS.md) | Attention, Random, Diversity | Greedy 선택 고정, CPU 분석 |
+| [교차검증](CROSS_VALIDATION.md) | 공통 또는 예산별 α | 동일 이미지 Fold와 재표집 |
+
 ## Model and input
 
 비교에 사용한 모델은 [TinyLLaVA 1.4B](https://huggingface.co/bczhou/tiny-llava-v1-hf/tree/70f28eb22f0265a8a41858f6aebc1928cedd53eb)다. CLIP의 336×336 입력, 14×14 픽셀 패치, 행 우선 24×24 배열로 전체 576개 패치를 사용했다. Vision feature layer는 `−2`, feature selection은 `default`로 CLS 자체를 입력 패치에서 뺐다. 마지막에서 두 번째 CLIP 레이어의 CLS-to-patch Attention을 Head 평균했다. FP16 및 SDPA, 고정 프롬프트, greedy decoding, Seed 42, 벤치마크별 최대 생성 토큰(POPE 16, GQA 16, TextVQA 24)을 설정 간 동일하게 유지했다. [고정 설정](../configs/study.json)

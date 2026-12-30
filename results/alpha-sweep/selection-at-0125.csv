@@ -1,0 +1,11 @@
+k,method,attention_percent,selected_erank,backfill_mean,backfill_image_percent
+64,Fixed,48.33,28.815,0.122,2.50
+64,ERank,48.33,28.911,0.056,1.03
+64,AttEntropy,48.30,28.851,0.105,2.06
+64,Laplacian,51.99,27.717,0.035,0.74
+64,Laplacian-Trimmed,50.25,28.200,0.049,1.03
+128,Fixed,66.93,55.157,19.426,64.95
+128,ERank,66.69,55.211,18.875,65.24
+128,AttEntropy,66.86,55.189,19.328,64.95
+128,Laplacian,67.05,55.735,12.770,52.58
+128,Laplacian-Trimmed,66.68,55.544,15.093,58.32
