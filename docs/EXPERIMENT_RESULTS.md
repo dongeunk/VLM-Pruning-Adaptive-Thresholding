@@ -11,48 +11,48 @@ Joint는 두 예산의 반올림 전 평균 상대 성능을 동일 가중 평�
 | 방법 | K | POPE F1 (%) | GQA Accuracy (%) | TextVQA Accuracy (%) | 평균 상대 성능 (%) |
 | --- | --- | --- | --- | --- | --- |
 | Full | 576 | 75.20 | 66.67 | 43.73 | 100.00 |
-| ERank-Mean | 64 | 73.19 | 60.00 | 42.37 | 94.73 |
-| ERank-Mean | 128 | 74.20 | 61.67 | 42.53 | 96.14 |
-| AttEntropy-Mean | 64 | 73.58 | 59.67 | 42.27 | 94.67 |
-| AttEntropy-Mean | 128 | 74.20 | 62.33 | 42.33 | 96.32 |
+| ERank | 64 | 73.19 | 60.00 | 42.37 | 94.73 |
+| ERank | 128 | 74.20 | 61.67 | 42.53 | 96.14 |
+| AttEntropy | 64 | 73.58 | 59.67 | 42.27 | 94.67 |
+| AttEntropy | 128 | 74.20 | 62.33 | 42.33 | 96.32 |
 | Fixed-1 | 64 | 73.47 | 60.00 | 41.93 | 94.53 |
 | Fixed-1 | 128 | 74.20 | 62.67 | 41.33 | 95.73 |
-| Laplacian-Mean | 64 | 73.19 | 59.33 | 40.63 | 93.08 |
-| Laplacian-Mean | 128 | 73.27 | 62.33 | 42.57 | 96.09 |
+| Laplacian | 64 | 73.19 | 59.33 | 40.63 | 93.08 |
+| Laplacian | 128 | 73.27 | 62.33 | 42.57 | 96.09 |
 | Laplacian-Tuned-Joint | 64 | 74.51 | 58.00 | 40.20 | 92.67 |
 | Laplacian-Tuned-Joint | 128 | 75.99 | 61.33 | 43.40 | 97.43 |
 
-이 문서의 주요 비교는 Mean Normalization과 Fixed-1·Tuned에 한정한다. 이전 보조 정규화 비교의 원본 성능 및 신뢰구간은 [보존 자료](../results/README.md)에 있다.
+이 문서의 주요 비교는 평균 정규화과 Fixed-1·Tuned에 한정한다. 이전 보조 정규화 비교의 원본 성능 및 신뢰구간은 [보존 자료](../results/README.md)에 있다.
 
 <a id="paired-effects"></a>
 ## Paired effect 및 신뢰구간
 
-`F1_metric`은 Default 지표 네 개 대비, `F2_adaptive_fixed`는 Fixed-1 대비 여섯 개다. 표는 이미지 단위 paired bootstrap 10,000회의 기존 결과다. 통계 가족은 각각 독립적으로 보정했다. [Mean Bootstrap](../results/mean-normalization-bootstrap.csv)
+`F1_metric`은 Default 지표 네 개 대비, `F2_adaptive_fixed`는 Fixed-1 대비 여섯 개다. 표는 이미지 단위 paired bootstrap 10,000회의 기존 결과다. 통계 가족은 각각 독립적으로 보정했다. [평균 정규화 Bootstrap](../results/mean-normalization-bootstrap.csv)
 
 | 대비 가족 | K | 왼쪽 − 오른쪽 | 차이 (%p) | 점별 95% CI | 보정 CI |
 | --- | --- | --- | --- | --- | --- |
-| F1_metric | 64 | Laplacian-Mean − ERank-Mean | -1.65 | [-3.65, +0.29] | [-4.18, +0.79] |
-| F1_metric | 128 | Laplacian-Mean − ERank-Mean | -0.05 | [-1.79, +1.70] | [-2.24, +2.18] |
-| F1_metric | 64 | Laplacian-Mean − AttEntropy-Mean | -1.59 | [-3.66, +0.48] | [-4.23, +1.05] |
-| F1_metric | 128 | Laplacian-Mean − AttEntropy-Mean | -0.24 | [-1.94, +1.50] | [-2.37, +2.02] |
-| F2_adaptive_fixed | 64 | ERank-Mean − Fixed-1 | +0.20 | [-0.83, +1.29] | [-1.24, +1.62] |
-| F2_adaptive_fixed | 128 | ERank-Mean − Fixed-1 | +0.41 | [-0.73, +1.63] | [-1.10, +2.11] |
-| F2_adaptive_fixed | 64 | AttEntropy-Mean − Fixed-1 | +0.14 | [-0.42, +0.82] | [-0.61, +1.07] |
-| F2_adaptive_fixed | 128 | AttEntropy-Mean − Fixed-1 | +0.60 | [-0.22, +1.59] | [-0.48, +2.02] |
-| F2_adaptive_fixed | 64 | Laplacian-Mean − Fixed-1 | -1.45 | [-3.44, +0.54] | [-4.16, +1.16] |
-| F2_adaptive_fixed | 128 | Laplacian-Mean − Fixed-1 | +0.36 | [-1.27, +2.07] | [-1.81, +2.67] |
+| F1_metric | 64 | Laplacian − ERank | -1.65 | [-3.65, +0.29] | [-4.18, +0.79] |
+| F1_metric | 128 | Laplacian − ERank | -0.05 | [-1.79, +1.70] | [-2.24, +2.18] |
+| F1_metric | 64 | Laplacian − AttEntropy | -1.59 | [-3.66, +0.48] | [-4.23, +1.05] |
+| F1_metric | 128 | Laplacian − AttEntropy | -0.24 | [-1.94, +1.50] | [-2.37, +2.02] |
+| F2_adaptive_fixed | 64 | ERank − Fixed-1 | +0.20 | [-0.83, +1.29] | [-1.24, +1.62] |
+| F2_adaptive_fixed | 128 | ERank − Fixed-1 | +0.41 | [-0.73, +1.63] | [-1.10, +2.11] |
+| F2_adaptive_fixed | 64 | AttEntropy − Fixed-1 | +0.14 | [-0.42, +0.82] | [-0.61, +1.07] |
+| F2_adaptive_fixed | 128 | AttEntropy − Fixed-1 | +0.60 | [-0.22, +1.59] | [-0.48, +2.02] |
+| F2_adaptive_fixed | 64 | Laplacian − Fixed-1 | -1.45 | [-3.44, +0.54] | [-4.16, +1.16] |
+| F2_adaptive_fixed | 128 | Laplacian − Fixed-1 | +0.36 | [-1.27, +2.07] | [-1.81, +2.67] |
 
 고정된 Tuned 설정의 상대 성능 대비도 기존 원장에서 가져왔다. 각 양의 값은 Tuned의 높은 점추정치를 의미한다. 신뢰구간은 기존 전체 비교 가족에 대한 보정을 그대로 유지했다. [Tuned Bootstrap](../results/tuned-bootstrap.csv) · [예산 상호작용](../results/tuned-budget-interaction-bootstrap.csv)
 
 | K | Tuned 대비 기준선 | 차이 (%p) | 점별 95% CI | 보정 CI |
 | --- | --- | --- | --- | --- |
-| 64 | ERank-Mean | -2.06 | [-5.10, +0.80] | [-5.68, +1.45] |
-| 128 | ERank-Mean | +1.28 | [-1.27, +3.87] | [-1.89, +4.46] |
-| joint | ERank-Mean | -0.39 | [-2.44, +1.66] | [-3.04, +2.08] |
-| 64 | AttEntropy-Mean | -2.00 | [-4.98, +0.90] | [-6.16, +1.86] |
-| 128 | AttEntropy-Mean | +1.10 | [-1.54, +3.77] | [-2.60, +4.83] |
-| 64 | Laplacian-Mean | -0.41 | [-3.23, +2.34] | [-4.37, +3.48] |
-| 128 | Laplacian-Mean | +1.34 | [-1.08, +3.73] | [-1.97, +4.79] |
+| 64 | ERank | -2.06 | [-5.10, +0.80] | [-5.68, +1.45] |
+| 128 | ERank | +1.28 | [-1.27, +3.87] | [-1.89, +4.46] |
+| joint | ERank | -0.39 | [-2.44, +1.66] | [-3.04, +2.08] |
+| 64 | AttEntropy | -2.00 | [-4.98, +0.90] | [-6.16, +1.86] |
+| 128 | AttEntropy | +1.10 | [-1.54, +3.77] | [-2.60, +4.83] |
+| 64 | Laplacian | -0.41 | [-3.23, +2.34] | [-4.37, +3.48] |
+| 128 | Laplacian | +1.34 | [-1.08, +3.73] | [-1.97, +4.79] |
 | 64 | Fixed-1 | -1.86 | [-4.80, +0.97] | [-5.91, +2.05] |
 | 128 | Fixed-1 | +1.70 | [-0.87, +4.32] | [-1.87, +5.40] |
 
@@ -142,19 +142,19 @@ Default의 Greedy 선택 단계에서 임계값 상한에 도달한 비율(이�
 
 | 방법 | K64 (%) | K128 (%) |
 | --- | ---: | ---: |
-| ERank-Mean | 71.83 | 82.97 |
-| AttEntropy-Mean | 72.35 | 83.50 |
+| ERank | 71.83 | 82.97 |
+| AttEntropy | 72.35 | 83.50 |
 | Fixed-1 | 72.91 | 83.93 |
-| Laplacian-Mean | 49.72 | 68.80 |
+| Laplacian | 49.72 | 68.80 |
 
 [cap_rate 원본 집계](../results/matched-threshold-summary.csv)
 
 | 방법 | K | 평균 Greedy | 평균 Backfill | Backfill 예산 비율 | 발생 이미지 비율 |
 | --- | --- | --- | --- | --- | --- |
-| ERank-Mean | 64 | 63.97 | 0.03 | 0.05% | 0.59% |
-| ERank-Mean | 128 | 110.61 | 17.39 | 13.59% | 63.03% |
-| Laplacian-Mean Default | 64 | 63.97 | 0.03 | 0.05% | 0.74% |
-| Laplacian-Mean Default | 128 | 117.10 | 10.90 | 8.52% | 47.42% |
+| ERank | 64 | 63.97 | 0.03 | 0.05% | 0.59% |
+| ERank | 128 | 110.61 | 17.39 | 13.59% | 63.03% |
+| Laplacian Default | 64 | 63.97 | 0.03 | 0.05% | 0.74% |
+| Laplacian Default | 128 | 117.10 | 10.90 | 8.52% | 47.42% |
 | Laplacian-Tuned-Joint | 64 | 38.26 | 25.74 | 40.22% | 93.96% |
 | Laplacian-Tuned-Joint | 128 | 39.55 | 88.45 | 69.10% | 99.26% |
 
@@ -162,23 +162,23 @@ Default의 Greedy 선택 단계에서 임계값 상한에 도달한 비율(이�
 
 | 방법 | K | 평균 Greedy | 평균 Backfill | Backfill 예산 비율 | Tuned와 Jaccard |
 | --- | --- | --- | --- | --- | --- |
-| ERank-Mean | 64 | 32.96 | 31.04 | 48.51% | 0.839 |
-| AttEntropy-Mean | 64 | 32.88 | 31.12 | 48.63% | 0.839 |
+| ERank | 64 | 32.96 | 31.04 | 48.51% | 0.839 |
+| AttEntropy | 64 | 32.88 | 31.12 | 48.63% | 0.839 |
 | Fixed-1 | 64 | 32.90 | 31.10 | 48.60% | 0.840 |
-| Laplacian-Mean | 64 | 38.26 | 25.74 | 40.22% | 1.000 |
-| ERank-Mean | 128 | 33.30 | 94.70 | 73.99% | 0.944 |
-| AttEntropy-Mean | 128 | 33.23 | 94.77 | 74.04% | 0.943 |
+| Laplacian | 64 | 38.26 | 25.74 | 40.22% | 1.000 |
+| ERank | 128 | 33.30 | 94.70 | 73.99% | 0.944 |
+| AttEntropy | 128 | 33.23 | 94.77 | 74.04% | 0.943 |
 | Fixed-1 | 128 | 33.26 | 94.74 | 74.02% | 0.944 |
-| Laplacian-Mean | 128 | 39.55 | 88.45 | 69.10% | 1.000 |
+| Laplacian | 128 | 39.55 | 88.45 | 69.10% | 1.000 |
 
 동일 조건의 순수 Attention Top-K 대비 Jaccard는 다음과 같다. 이 수치는 선택 ID의 겹침이며 순수 Top-K의 본평가 정확도는 측정하지 않았다.
 
 | 방법 | K64 Default | K64 High | K128 Default | K128 High |
 | --- | ---: | ---: | ---: | ---: |
-| ERank-Mean | 0.383 | 0.637 | 0.395 | 0.862 |
-| AttEntropy-Mean | 0.381 | 0.637 | 0.397 | 0.861 |
+| ERank | 0.383 | 0.637 | 0.395 | 0.862 |
+| AttEntropy | 0.381 | 0.637 | 0.397 | 0.861 |
 | Fixed-1 | 0.381 | 0.637 | 0.397 | 0.861 |
-| Laplacian-Mean | 0.502 | 0.624 | 0.430 | 0.858 |
+| Laplacian | 0.502 | 0.624 | 0.430 | 0.858 |
 
 특징과 공간의 Coverage를 서로 다른 지표로 유지했다. 선택 ERank, 평균 쌍별 및 최근접 코사인 거리, 특징 Coverage, Attention 및 공간 분포의 K별 통계는 [특징·공간 요약](../results/feature-spatial-summary.csv)에 있다. POPE의 절대 FP/FN, F1은 [혼동행렬](../results/pope-confusion.csv)에서 확인할 수 있고 [문항 전환의 집계 및 보정 신뢰구간](../results/pope-error-transitions.csv)과 [POPE Bootstrap](../results/pope-bootstrap.csv)을 따로 제공한다.
 
@@ -189,17 +189,17 @@ Default의 Greedy 선택 단계에서 임계값 상한에 도달한 비율(이�
 
 | K | 방법 | 복잡도 (ms) | Selector (ms) | Prefill (ms) | E2E (ms) |
 | --- | --- | --- | --- | --- | --- |
-| 64 | ERank-Mean | 7.84 | 11.98 | 390.07 | 1350.84 |
-| 64 | AttEntropy-Mean | 0.16 | 12.08 | 390.08 | 1343.26 |
+| 64 | ERank | 7.84 | 11.98 | 390.07 | 1350.84 |
+| 64 | AttEntropy | 0.16 | 12.08 | 390.08 | 1343.26 |
 | 64 | Fixed-1 | 0.00 | 12.10 | 389.76 | 1343.22 |
-| 64 | Laplacian-Mean | 1.62 | 10.50 | 389.96 | 1354.07 |
+| 64 | Laplacian | 1.62 | 10.50 | 389.96 | 1354.07 |
 | 64 | Laplacian-Tuned-Joint | 1.68 | 22.04 | 387.50 | 1340.07 |
-| 128 | ERank-Mean | 7.85 | 27.23 | 694.99 | 1666.51 |
-| 128 | AttEntropy-Mean | 0.17 | 26.86 | 694.71 | 1658.44 |
+| 128 | ERank | 7.85 | 27.23 | 694.99 | 1666.51 |
+| 128 | AttEntropy | 0.17 | 26.86 | 694.71 | 1658.44 |
 | 128 | Fixed-1 | 0.00 | 27.19 | 694.99 | 1660.24 |
-| 128 | Laplacian-Mean | 1.63 | 26.90 | 694.76 | 1669.36 |
+| 128 | Laplacian | 1.63 | 26.90 | 694.76 | 1669.36 |
 | 128 | Laplacian-Tuned-Joint | 1.70 | 23.36 | 690.23 | 1653.32 |
 
-K64에서 Laplacian Default의 복잡도 계산 절감은 6.22ms(ERank-Mean 대비 약 79.3%)였고, 해당 ERank-Mean E2E 평균 대비 약 0.46% 규모였다. AttEntropy-Mean은 0.16ms였다. 관측된 E2E 차이로 정확도나 시간의 동등성을 주장하지 않는다.
+K64에서 Laplacian Default의 복잡도 계산 절감은 6.22ms(ERank 대비 약 79.3%)였고, 해당 ERank E2E 평균 대비 약 0.46% 규모였다. AttEntropy는 0.16ms였다. 관측된 E2E 차이로 정확도나 시간의 동등성을 주장하지 않는다.
 
 ![가지치기 전체 시간과 E2E의 기존 독립 지연 비교](../figures/latency.png)

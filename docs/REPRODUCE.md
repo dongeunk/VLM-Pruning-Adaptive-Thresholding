@@ -32,7 +32,7 @@ python scripts/plot_figures.py concept-ko --font /path/to/KoreanFont.ttf --outpu
 python scripts/reproduce.py --help
 ```
 
-합성 fixture는 저장 집계 해시, 점수 비교, FP16 거리 임계값, 안정적인 Backfill과 패치 순서, 계수 정규화, 채점과 image-cluster bootstrap을 검증한다. 출력 경로는 기존 파일과 겹치지 않게 한다. 재생성 명령은 공개 CSV에서 다섯 주요 비교군(ERank-Mean, AttEntropy-Mean, Fixed-1, Laplacian Default, Laplacian Tuned)의 성능과 Greedy/Backfill 그래프, 자체 제작 개념도를 그린다. 주요 비교용 그림은 원래 보관 그림과 별도 파일로 제공하며 기존 보관 그림의 해시를 변경하지 않는다. 나머지 실험 그림은 보관본이다. [복잡도 차이 설명용 이미지](../figures/complexity-disagreement-example.jpg)는 AI로 생성한 예시이며 실제 평가 데이터나 산출 점수와 무관하다. 이 명령은 연구 성능을 새로 추정하거나 모델을 실행하지 않는다. [공개 CSV 및 파일 해시](../results/README.md)
+합성 fixture는 저장 집계 해시, 점수 비교, FP16 거리 임계값, 안정적인 Backfill과 패치 순서, 계수 정규화, 채점과 image-cluster bootstrap을 검증한다. 출력 경로는 기존 파일과 겹치지 않게 한다. 재생성 명령은 공개 CSV에서 다섯 주요 비교군(ERank, AttEntropy, Fixed-1, Laplacian Default, Laplacian Tuned)의 성능과 Greedy/Backfill 그래프, 자체 제작 개념도를 그린다. 주요 비교용 그림은 원래 보관 그림과 별도 파일로 제공하며 기존 보관 그림의 해시를 변경하지 않는다. 나머지 실험 그림은 보관본이다. [복잡도 차이 설명용 이미지](../figures/complexity-disagreement-example.jpg)는 AI로 생성한 예시이며 실제 평가 데이터나 산출 점수와 무관하다. 이 명령은 연구 성능을 새로 추정하거나 모델을 실행하지 않는다. [공개 CSV 및 파일 해시](../results/README.md)
 
 ## 2. 외부 모델, 평가 표본과 캐시 준비
 

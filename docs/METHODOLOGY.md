@@ -22,7 +22,7 @@
 
 Effective Rank는 post-projector 특징을 FP32에서 평균 중심화하여 계산한 Gram matrix 고유값의 제곱근을 정규화한 분포 $p$에서 `exp(−Σ p log p)`로 구한다. NSD나 고유값 단순 합을 대신 쓰지 않는다. 공식 구현과 동일하게 고유값 하한(1e-12)을 적용한다. 모든 중심화 특징이 0인 퇴화 입력에서는 이 하한 때문에 유효 순위가 패치 수에 가까워질 수 있다. 기존 실험과의 수치 일관성을 위해 구현은 유지했으며, 실제 평가 표본에 이러한 입력이 존재하거나 결과에 영향을 주었다는 근거는 없다. Attention Entropy는 음이 아닌 CLS Attention을 합 1로 정규화한 뒤 `−Σ p log p`를 적용한다. Laplacian Variance는 동일 RGB uint8 model crop을 OpenCV RGB→gray로 바꾸고, `ksize=1`, `CV_64F`, `BORDER_REFLECT_101`로 계산한 응답의 모분산이다.
 
-Mean Normalization의 개발셋 고정 평균은 `μ_E=174.35060293024236`, `μ_H=4.836210733533953`, `μ_L=1733.936923038206`이다. 각각 $C_E=E/μ_E$, $C_H=H/μ_H$, $C_L=L/μ_L$를 적용한다. Fixed-1의 $C$는 항상 1이다. 주 비교는 공식 Effective Rank 기준값 90 대신 개발셋 평균을 사용한 공통 조건이다. 보조 정규화 실험의 원본 계수 및 결과는 재현 코드와 집계에 보존되어 있다. [분포 통계](../results/complexity-distribution.csv)
+정규화에 사용한 개발셋 평균은 `μ_E=174.35060293024236`, `μ_H=4.836210733533953`, `μ_L=1733.936923038206`이다. 각각 $C_E=E/μ_E$, $C_H=H/μ_H$, $C_L=L/μ_L$를 적용한다. Fixed-1의 $C$는 항상 1이다. 주 비교는 공식 Effective Rank 기준값 90 대신 개발셋 평균을 사용한 공통 조건이다. 보조 정규화 실험의 원본 계수 및 결과는 재현 코드와 집계에 보존되어 있다. [분포 통계](../results/complexity-distribution.csv)
 
 ## Greedy Selection and Backfill
 

@@ -55,12 +55,12 @@ Tuned K64에서 상한 1.5에 걸린 115장 중 81장의 선택이 달라졌고,
 
 | 방법 | 30개 조건의 두 예산 평균 (%) | 두 예산 평균 최고 (%) | 대표 하한 / 상한 |
 | --- | ---: | ---: | --- |
-| ERank-Mean | **95.560** | 95.718 | 0.75 / 1.10 |
-| AttEntropy-Mean | 95.467 | 95.495 | 0.00 / 1.05 |
-| Laplacian-Mean | 95.218 | 95.556 | 0.50 / 1.05 |
+| ERank | **95.560** | 95.718 | 0.75 / 1.10 |
+| AttEntropy | 95.467 | 95.495 | 0.00 / 1.05 |
+| Laplacian | 95.218 | 95.556 | 0.50 / 1.05 |
 | Laplacian-Trimmed | 95.532 | **95.968** | 0.00 / 1.05 |
 
-[30개 조건 전체 표와 원본 CSV](../results/matched-grid30/README.md)에서 예산별 결과를 확인할 수 있다. 기존 [보고서 요약](../results/normalization/matched-summary.csv)에는 Laplacian-Mean 평균이 95.217%로 기재됐다. 위 표는 원본 30행의 평균 95.217531%를 소수 셋째 자리로 반올림했다.
+[30개 조건 전체 표와 원본 CSV](../results/matched-grid30/README.md)에서 예산별 결과를 확인할 수 있다. 기존 [보고서 요약](../results/normalization/matched-summary.csv)에는 Laplacian 평균이 95.217%로 기재됐다. 위 표는 원본 30행의 평균 95.217531%를 소수 셋째 자리로 반올림했다.
 
 Trimmed의 두 예산 평균은 원래 Laplacian보다 24/30개 조건에서 높았다. 대응 평균 차이는 +0.315%p, 동시 95% 구간은 [−0.226, +0.855]였다. 두 예산 평균으로 ERank와 AttEntropy를 동시에 앞선 조건은 14/30개였다.
 
