@@ -1,6 +1,6 @@
 # VLM Visual Token Pruning — Image Complexity and Token Budget in Adaptive Thresholding
 
-**이미지의 픽셀 변화만으로 AgilePruner의 복잡도 계산을 대체할 수 있을까?**
+**이미지의 픽셀 변화(Laplacian)이 AgilePruner의 복잡도 계산을 대체할 수 있을까?**
 
 처음에는 Effective Rank를 계산하는 비용을 줄이기 위해 Laplacian Variance를 사용했다. 단순 교체로는 성능이 떨어졌다. 임계값을 높이자 K128에서는 점수가 올랐지만 K64에서는 더 떨어졌다. 그 차이를 이해하려고 어떤 토큰을 제거하고 다시 채웠는지, 일부 이미지가 정규화 평균에 얼마나 영향을 줬는지 살펴봤다.
 
